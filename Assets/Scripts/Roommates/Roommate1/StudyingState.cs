@@ -2,8 +2,9 @@ using UnityEngine;
 
 public class StudyingState : IState
 {
-    private RoommateController roommate;
-    private double timer;
+    private readonly RoommateController roommate;
+    private float elapsed;
+    public bool IsUsingComputer { get; private set; }
 
     public StudyingState(RoommateController roommate)
     {
@@ -12,22 +13,33 @@ public class StudyingState : IState
 
     public void Enter()
     {
-        Debug.Log("El compañero empieza a estudiar");
-        timer = 0;
+        elapsed = 0f;
+        roommate.MoveToSeat(roommate.ComputerSeat);
     }
 
     public void Execute()
     {
-        timer += Time.deltaTime;
-
-        if (timer >= 10)
+        if (!IsUsingComputer)
         {
-            roommate.ChangeState(new IdleState(roommate));
+            if (roommate.TripFailed)
+            {
+                roommate.ReturnToIdle();
+                return;
+            }
+            if (!roommate.HasArrived()) return;
+
+            roommate.Sit(roommate.ComputerSeat);
+            IsUsingComputer = true;
         }
+
+        elapsed += Time.deltaTime;
+        if (elapsed >= roommate.StudyDuration) roommate.ReturnToIdle();
     }
 
     public void Exit()
     {
-        Debug.Log("El compañero deja de estudiar");
+        IsUsingComputer = false;
+        roommate.StandUp();
+        roommate.StopMoving();
     }
 }

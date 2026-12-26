@@ -1,4 +1,3 @@
-using UnityEditor.PackageManager;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
@@ -8,12 +7,14 @@ public class PlayerController : MonoBehaviour
     [SerializeField] private float speed = 4f;
     [SerializeField] private float mouseSensitivity = 0.1f;
 
+    private InteractionController interactions;
     private CharacterController controller;
     private float yaw; //horizontal rotation 
     private float pitch;  //vertical rotation 
 
     void Start()
     {
+        interactions = GetComponent<InteractionController>();
         controller = GetComponent<CharacterController>();
         yaw = transform.eulerAngles.y; //start facing the direction the camera
         LockCursor(true); //hide the cursor and lock it to the center of the screen
@@ -21,6 +22,7 @@ public class PlayerController : MonoBehaviour
 
     void Update()
     {
+        if (interactions && interactions.InConversation) return;
         var keyboard = Keyboard.current;
         var mouse = Mouse.current;
         if (keyboard == null || mouse == null) return; //if there is no keyboard or mouse, do nothing

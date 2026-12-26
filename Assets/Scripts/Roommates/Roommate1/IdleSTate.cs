@@ -2,7 +2,8 @@ using UnityEngine;
 
 public class IdleState : IState
 {
-    private RoommateController roommate;
+    private readonly RoommateController roommate;
+    private Transform seat;
 
     public IdleState(RoommateController roommate)
     {
@@ -11,21 +12,22 @@ public class IdleState : IState
 
     public void Enter()
     {
-        Debug.Log("El compañero entra en Idle");
+        seat = roommate.ChooseSeat();
+        roommate.MoveToSeat(seat);
     }
 
     public void Execute()
     {
-        if (roommate.playerHunger.value < 40 )
+        if (seat != null && roommate.HasArrived())
         {
-            roommate.ChangeState(new StealFoodState(roommate)); 
+            roommate.Sit(seat);
+            seat = null;
         }
-
-
     }
 
     public void Exit()
     {
-        Debug.Log("El compañero sale de Idle");
+        roommate.StandUp();
+        roommate.StopMoving();
     }
 }

@@ -2,29 +2,49 @@ using UnityEngine;
 
 public class StateMachine
 {
-    private IState currentState;
+    public IState CurrentState { get; private set; }
+
+    private IState paused;
+
+    // Una conversación conserva el asiento y el tiempo de estudio restantes.
+    public void PauseFor(IState temporary)
+    {
+        paused = CurrentState;
+        CurrentState = temporary;
+        temporary.Enter();
+    }
+
+    public void Resume()
+    {
+        if (paused == null) return;
+        CurrentState.Exit();
+        CurrentState = paused;
+        paused = null;
+    }
 
     public void ChangeState(IState newState)
     {
         // We exit of our current state and we enter in the new one
-        if (currentState != null)
+        if (CurrentState != null)
         {
-            currentState.Exit();
+            CurrentState.Exit();
         }
 
-        currentState = newState;
+        paused?.Exit();
+        paused = null;
+        CurrentState = newState;
 
-        if (currentState != null)
+        if (CurrentState != null)
         {
-            currentState.Enter();
+            CurrentState.Enter();
         }
     }
 
     public void Update()
     {
-        if (currentState != null)
+        if (CurrentState != null)
         {
-            currentState.Execute();
+            CurrentState.Execute();
         }
     }
 }
