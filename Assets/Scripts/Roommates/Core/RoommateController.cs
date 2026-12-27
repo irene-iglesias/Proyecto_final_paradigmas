@@ -1,0 +1,255 @@
+using UnityEngine;
+using UnityEngine.AI;
+using Sunbox.Avatars;
+
+[RequireComponent(typeof(NavMeshAgent))]
+public abstract class RoommateController : MonoBehaviour, IInteractable
+{
+    [SerializeField] protected Needs playerNeeds;
+    [SerializeField] private Transform[] idleSeats;
+    [SerializeField] private Transform tableSeat;
+    [SerializeField] private Transform diningChair;
+    [SerializeField] private Vector3 diningHipOffset = new Vector3(0f, 0.11f, 0.015f);
+    [SerializeField] protected TimeManager clock;
+    [SerializeField] private Bed assignedBed;
+    [SerializeField, Range(0, 100)] private int socialReward = 20;
+
+    public abstract string DisplayName { get; }
+    public virtual bool IsComputerOccupied => false;
+    protected abstract (string question, string answer)[] CreateTopics();
+    protected abstract void OnHourChanged(int hour);
+
+    protected readonly StateMachine machine = new StateMachine();
+    protected SleepingState sleeping;
+    protected IdleState idle;
+    protected SpeakingState speaking;
+    private CapsuleCollider conversationTarget;
+    private static readonly int MoveX = Animator.StringToHash("MoveX");
+    private static readonly int MoveY = Animator.StringToHash("MoveY");
+    private NavMeshAgent agent;
+    private Animator animator;
+    private Transform currentSeat;
+    private bool moving;
+
+    protected virtual void Awake()
+    {
+        agent = GetComponent<NavMeshAgent>();
+        ResolveDiningChair();
+        speaking = new SpeakingState(this, playerNeeds, socialReward, CreateTopics());
+        sleeping = new SleepingState(this, assignedBed);
+        idle = new IdleState(this);
+    }
+
+    private void ResolveDiningChair()
+    {
+        if (!tableSeat && idleSeats != null)
+            tableSeat = System.Array.Find(idleSeats, seat => seat && seat.name == "TableSeat");
+        if (!tableSeat || diningChair || !tableSeat.parent) return;
+
+        float closest = 1f;
+        foreach (Transform item in tableSeat.parent)
+        {
+            if (!item.name.StartsWith("chairCushion")) continue;
+            float distance = Vector3.Distance(item.position, tableSeat.position);
+            if (distance >= closest) continue;
+            diningChair = item;
+            closest = distance;
+        }
+    }
+
+    private Vector3 DiningHipPosition()
+    {
+        Vector3 cushion = diningChair.TransformPoint(new Vector3(1f, 2.4f, 1f));
+        return cushion + diningChair.rotation * diningHipOffset;
+    }
+
+    protected virtual void OnEnable()
+    {
+        if (!clock || !assignedBed || !playerNeeds || idleSeats == null || idleSeats.Length == 0)
+        {
+            Debug.LogError("Faltan referencias del compañero en el Inspector.", this);
+            enabled = false;
+            return;
+        }
+        clock.HourChanged += OnHourChanged;
+    }
+
+    protected virtual void OnDisable()
+    {
+        if (clock) clock.HourChanged -= OnHourChanged;
+        machine.ChangeState(null);
+        if (conversationTarget) conversationTarget.enabled = false;
+    }
+
+    protected void Start()
+    {
+        if (TryGetComponent<AvatarCustomization>(out var avatar))
+        {
+            animator = avatar.Animator;
+            if (animator) animator.applyRootMotion = false;
+        }
+    }
+
+    protected virtual bool AllowsInteraction => machine.CurrentState == idle || IsComputerOccupied;
+
+    public bool CanInteract() => isActiveAndEnabled && !clock.IsChangingDay && currentSeat && AllowsInteraction;
+
+    public virtual string GetInteractionText() => CanInteract() ? $"Pulsa E para hablar con {DisplayName}" : "";
+
+    public virtual void Interact(Needs characterNeeds)
+    {
+        if (CanInteract() && characterNeeds == playerNeeds)
+            machine.PauseFor(speaking);
+    }
+
+    public virtual void FinishSpeaking() => machine.Resume();
+
+    protected void ChangeTo(IState state)
+    {
+        if (machine.CurrentState != state) machine.ChangeState(state);
+    }
+
+    public void ReturnToIdle() => machine.ChangeState(idle);
+
+    protected virtual void Update()
+    {
+        if (clock.IsChangingDay) return;
+        if (machine.CurrentState == null) OnHourChanged((int)clock.hour);
+        machine.Update();
+
+        if (animator == null || animator.runtimeAnimatorController == null)
+        {
+            return;
+        }
+
+        Vector3 localVelocity = transform.InverseTransformDirection(agent.velocity);
+        Vector2 movement = agent.speed > 0f
+            ? Vector2.ClampMagnitude(new Vector2(localVelocity.x, localVelocity.z) / agent.speed, 1f)
+            : Vector2.zero;
+
+        animator.SetFloat(MoveX, movement.x);
+        animator.SetFloat(MoveY, movement.y);
+    }
+
+    public Transform[] IdleSeats => idleSeats;
+
+    public bool PlaceAtBedside(Vector3 point)
+    {
+        return agent.isOnNavMesh &&
+            NavMesh.SamplePosition(point, out var hit, 1.25f, agent.areaMask) &&
+            agent.Warp(hit.position);
+    }
+
+    public void MoveToSeat(Transform seat)
+    {
+        if (!seat) return;
+        float offset = seat == idleSeats[0] ? 0.85f : -0.85f;
+        Vector3 target = seat == tableSeat && diningChair ? DiningHipPosition() : seat.position;
+        MoveTo(target + seat.forward * offset);
+    }
+
+
+    public void MoveTo(Vector3 point)
+    {
+        moving = agent.isOnNavMesh &&
+            NavMesh.SamplePosition(point, out var hit, 1.25f, agent.areaMask) &&
+            agent.SetDestination(hit.position);
+        if (!moving) Debug.LogWarning("Destino fuera del NavMesh.", this);
+    }
+
+    public bool TripFailed => !moving || !agent.isOnNavMesh ||
+        (!agent.pathPending && agent.pathStatus != NavMeshPathStatus.PathComplete);
+
+    public bool HasArrived() => !TripFailed && !agent.pathPending &&
+        agent.remainingDistance <= agent.stoppingDistance + 0.05f && agent.velocity.sqrMagnitude < 0.01f;
+
+    public void StopMoving()
+    {
+        moving = false;
+        if (agent.isOnNavMesh) agent.ResetPath();
+    }
+
+    public void Sit(Transform seat)
+    {
+        StopMoving();
+        currentSeat = seat;
+        if (!conversationTarget)
+        {
+            var target = new GameObject("ConversationTarget");
+            target.transform.SetParent(transform, false);
+            conversationTarget = target.AddComponent<CapsuleCollider>();
+            conversationTarget.isTrigger = true;
+            conversationTarget.radius = 0.24f;
+            conversationTarget.height = 0.9f;
+        }
+        conversationTarget.enabled = true;
+        conversationTarget.transform.position = seat.position + Vector3.up * 0.38f;
+        transform.rotation = seat.rotation;
+    }
+
+    public void StandUp()
+    {
+        currentSeat = null;
+        if (conversationTarget) conversationTarget.enabled = false;
+    }
+
+    // El agente queda en el pasillo. Solo se coloca el esqueleto en el asiento.
+    protected void LateUpdate()
+    {
+        if (!animator || !animator.isHuman) return;
+        if (sleeping.InBed)
+        {
+            sleeping.ApplyPose(animator);
+            return;
+        }
+        if (!currentSeat) return;
+        Transform hips = animator.GetBoneTransform(HumanBodyBones.Hips);
+        if (currentSeat == tableSeat && diningChair)
+        {
+            // El pivote de Hips puede estar desplazado respecto al apoyo real.
+            Vector3 left = animator.GetBoneTransform(HumanBodyBones.LeftUpperLeg).position;
+            Vector3 right = animator.GetBoneTransform(HumanBodyBones.RightUpperLeg).position;
+            hips.position += DiningHipPosition() - (left + right) * 0.5f;
+        }
+        else
+        {
+            hips.position = currentSeat.position;
+        }
+        conversationTarget.transform.position = hips.position + Vector3.up * 0.38f;
+        bool atComputer = IsComputerOccupied;
+        if (atComputer)
+        {
+            Transform spine = animator.GetBoneTransform(HumanBodyBones.Spine);
+            spine.rotation = Quaternion.AngleAxis(12f, currentSeat.right) * spine.rotation;
+        }
+
+        PoseArm(HumanBodyBones.LeftUpperArm, HumanBodyBones.LeftLowerArm, HumanBodyBones.LeftHand, -1f, atComputer);
+        PoseArm(HumanBodyBones.RightUpperArm, HumanBodyBones.RightLowerArm, HumanBodyBones.RightHand, 1f, atComputer);
+        BendLeg(HumanBodyBones.LeftUpperLeg, HumanBodyBones.LeftLowerLeg, HumanBodyBones.LeftFoot);
+        BendLeg(HumanBodyBones.RightUpperLeg, HumanBodyBones.RightLowerLeg, HumanBodyBones.RightFoot);
+    }
+
+    private void PoseArm(HumanBodyBones upper, HumanBodyBones lower, HumanBodyBones hand, float side, bool typing)
+    {
+        Transform shoulder = animator.GetBoneTransform(upper);
+        Transform elbow = animator.GetBoneTransform(lower);
+        Transform wrist = animator.GetBoneTransform(hand);
+
+        // Codos adelantados al escribir y manos sobre los muslos en reposo.
+        Vector3 upperDirection = currentSeat.TransformDirection(side * 0.06f, -1f, typing ? 0.65f : 0.12f);
+        Vector3 lowerDirection = currentSeat.TransformDirection(-side * 0.32f, typing ? -0.15f : -0.65f, 1f);
+        shoulder.rotation = Quaternion.FromToRotation(elbow.position - shoulder.position, upperDirection) * shoulder.rotation;
+        elbow.rotation = Quaternion.FromToRotation(wrist.position - elbow.position, lowerDirection) * elbow.rotation;
+    }
+
+    private void BendLeg(HumanBodyBones thigh, HumanBodyBones shin, HumanBodyBones foot)
+    {
+        Transform hip = animator.GetBoneTransform(thigh);
+        Transform knee = animator.GetBoneTransform(shin);
+        Transform ankle = animator.GetBoneTransform(foot);
+        Quaternion rotation = ankle.rotation;
+        hip.rotation = Quaternion.FromToRotation(knee.position - hip.position, currentSeat.forward) * hip.rotation;
+        knee.rotation = Quaternion.FromToRotation(ankle.position - knee.position, Vector3.down) * knee.rotation;
+        ankle.rotation = rotation;
+    }
+}

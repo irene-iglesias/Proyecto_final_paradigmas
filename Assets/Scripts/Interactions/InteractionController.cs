@@ -6,6 +6,8 @@ using TMPro;
 
 public class InteractionController : MonoBehaviour
 {
+    public bool InConversation { get; set; }
+    public bool InputBlocked => InConversation || (playerNeeds && playerNeeds.IsChangingDay);
     public Camera playerCamera;
     public Needs playerNeeds;
     public float interactionDistance = 3f;
@@ -28,6 +30,11 @@ public class InteractionController : MonoBehaviour
 
     void Update()
     {
+        if (InputBlocked)
+        {
+            if (interactionText) interactionText.text = "";
+            return;
+        }
         if (Time.time < messageEndTime)
             return;
         // If we are showing a message we stop 
@@ -46,7 +53,7 @@ public class InteractionController : MonoBehaviour
         Ray ray = new Ray(playerCamera.transform.position,playerCamera.transform.forward);
         
         // If the ray is collading with a collider 
-        if (Physics.Raycast(ray, out RaycastHit hit,interactionDistance))
+        if (Physics.Raycast(ray, out RaycastHit hit, interactionDistance, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Collide))
         {
             // We check if the collider is an interactive object (implements IInteractable)
             IInteractable interactable = hit.collider.GetComponentInParent<IInteractable>();
@@ -81,7 +88,7 @@ public class InteractionController : MonoBehaviour
         }
     }
 
-    void ShowTemporaryMessage(string message)
+    public void ShowTemporaryMessage(string message)
     {
         if (messageCoroutine != null)
             StopCoroutine(messageCoroutine);

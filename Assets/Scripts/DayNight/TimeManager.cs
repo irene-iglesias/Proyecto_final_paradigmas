@@ -1,56 +1,106 @@
-
+using System;
 using UnityEngine;
 using TMPro;
-using System;
 
 public class TimeManager : MonoBehaviour
 {
+    public const int Morning = 8;
+    public const int LastHour = 22;
+    public const int ClosingTime = 23;
 
-    public double hour = 8.0;
+    public double hour = Morning;
     public int day = 1;
     public double secondsPerGameHour = 30.0;
     public Light sun;
     public TextMeshProUGUI clockText;
 
+    public event Action<int> HourChanged;
+    public event Action<int> OnDayEnding;
+    public event Action<int> OnNewDay;
+    public event Action OnWeekFinished;
+    public bool IsChangingDay { get; private set; }
+
+    private int lastHour = -1;
     private TimeState currentState;
+    private DayTransition overlay;
+    private float elapsed;
+    private bool morningStarted;
+    private const float FadeDuration = 0.75f;
+    private const float MorningAt = FadeDuration + 0.8f;
+    private const float FadeOutAt = MorningAt + 1f;
 
     void Start()
     {
-        if (hour >= 6.0 && hour < 18.0)
-        {
-            currentState = new DayState();
-        }
-        else
-        {
-            currentState = new NightState();
-        }
-
+        overlay = new DayTransition(transform);
+        hour = Math.Clamp(hour, Morning, ClosingTime);
+        currentState = hour < 18 ? new DayState() : new NightState();
         currentState.OnStateEnter(this);
-
-        UpdateSun();
-        UpdateClock();
-        currentState.UpdateState(this);
+        AdvanceHours(0);
+        RefreshScene();
     }
 
     void Update()
     {
-        // Move forward
-        if (secondsPerGameHour <= 0.0) return;
-
-        hour += Time.deltaTime / secondsPerGameHour;
-
-        // Day Change
-        while (hour >= 24.0)
+        if (IsChangingDay)
         {
-            hour -= 24.0;
-            day++;
+            UpdateTransition(Time.deltaTime);
+            return;
         }
 
-        // Stage change
-        TimeState nextState = currentState.ManageTime(
-            (float)hour
-        );
+        AdvanceHours(secondsPerGameHour > 0 ? Time.deltaTime / secondsPerGameHour : 0);
+        overlay.UpdateWarning(Time.deltaTime);
+        RefreshScene();
+    }
 
+    public void AdvanceHours(double hours)
+    {
+        if (IsChangingDay || hours < 0 || double.IsNaN(hours)) return;
+        // Ninguna acción puede consumir horas del día siguiente.
+        hour = Math.Clamp(hour + hours, Morning, ClosingTime);
+        if (hour >= ClosingTime)
+        {
+            IsChangingDay = true;
+            morningStarted = false;
+            elapsed = 0;
+            overlay.ShowEvening(day);
+            NotifyHour();
+            OnDayEnding?.Invoke(day);
+            return;
+        }
+        NotifyHour();
+    }
+
+    private void NotifyHour()
+    {
+        if (lastHour == (int)hour) return;
+        lastHour = (int)hour;
+        if (lastHour == LastHour) overlay.ShowWarning();
+        HourChanged?.Invoke(lastHour);
+    }
+
+    private void UpdateTransition(float delta)
+    {
+        elapsed += delta;
+        if (!morningStarted && elapsed >= MorningAt)
+        {
+            morningStarted = true;
+            if (day == 7) OnWeekFinished?.Invoke();
+            day++;
+            hour = Morning;
+            RefreshScene();
+            overlay.ShowMorning(day);
+            OnNewDay?.Invoke(day);
+            NotifyHour();
+        }
+
+        float opacity = Mathf.Min(elapsed / FadeDuration, 1f - (elapsed - FadeOutAt) / FadeDuration);
+        overlay.SetOpacity(Mathf.Clamp01(opacity));
+        if (elapsed >= FadeOutAt + FadeDuration) IsChangingDay = false;
+    }
+
+    private void RefreshScene()
+    {
+        TimeState nextState = currentState.ManageTime(hour);
         if (nextState != currentState)
         {
             currentState.OnStateExit(this);
@@ -58,35 +108,14 @@ public class TimeManager : MonoBehaviour
             currentState.OnStateEnter(this);
         }
 
-        currentState.UpdateState(this);
+        if (sun != null)
+        {
+            currentState.UpdateState(this);
+            float angle = (float)(hour / 24.0 * 360.0 - 90.0);
+            sun.transform.rotation = Quaternion.Euler(angle, -30f, 0);
+        }
 
-        UpdateSun();
-        UpdateClock();
-    }
-
-    void UpdateSun()
-    {
-        if (sun == null) return;
-
-        float angle = (float)(hour / 24.0 * 360.0 - 90.0);
-
-        sun.transform.rotation = Quaternion.Euler(angle,-30f,0);
-    }
-
-    void UpdateClock()
-    {
-        if (clockText == null) return;
-
-        int hours = (int)hour;
-        int minutes = (int)((hour - hours) * 60.0);
-
-        clockText.text = "Dia " + day + "\n"+ hours.ToString("00") + ":"+ minutes.ToString("00");
-    }
-
-    public void AdvanceHours(double hours)
-    {
-        if (hours < 0.0) return;
-
-        hour += hours;
+        if (clockText != null)
+            clockText.text = $"Día {day}\n{(int)hour:00}:{(int)((hour - (int)hour) * 60):00}";
     }
 }
