@@ -6,7 +6,6 @@ public class StateMachine
 
     private IState paused;
 
-    // Una conversación conserva el asiento y el tiempo de estudio restantes.
     public void PauseFor(IState temporary)
     {
         paused = CurrentState;

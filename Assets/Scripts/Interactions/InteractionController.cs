@@ -7,6 +7,7 @@ using TMPro;
 public class InteractionController : MonoBehaviour
 {
     public bool InConversation { get; set; }
+    public bool InputBlocked => InConversation || (playerNeeds && playerNeeds.IsChangingDay);
     public Camera playerCamera;
     public Needs playerNeeds;
     public float interactionDistance = 3f;
@@ -29,7 +30,11 @@ public class InteractionController : MonoBehaviour
 
     void Update()
     {
-        if (InConversation) return;
+        if (InputBlocked)
+        {
+            if (interactionText) interactionText.text = "";
+            return;
+        }
         if (Time.time < messageEndTime)
             return;
         // If we are showing a message we stop 
@@ -83,7 +88,7 @@ public class InteractionController : MonoBehaviour
         }
     }
 
-    void ShowTemporaryMessage(string message)
+    public void ShowTemporaryMessage(string message)
     {
         if (messageCoroutine != null)
             StopCoroutine(messageCoroutine);

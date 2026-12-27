@@ -3,52 +3,43 @@ using UnityEngine.AI;
 using Sunbox.Avatars;
 
 [RequireComponent(typeof(NavMeshAgent))]
-public class RoommateController : MonoBehaviour, IInteractable
+public abstract class RoommateController : MonoBehaviour, IInteractable
 {
-    [SerializeField] private Needs playerNeeds;
-    [SerializeField] private Fridge fridge;
-    [SerializeField] private Transform fridgeTarget;
+    [SerializeField] protected Needs playerNeeds;
     [SerializeField] private Transform[] idleSeats;
-    [SerializeField] private Transform computerSeat;
     [SerializeField] private Transform tableSeat;
     [SerializeField] private Transform diningChair;
     [SerializeField] private Vector3 diningHipOffset = new Vector3(0f, 0.11f, 0.015f);
-    [SerializeField] private Vector2 studyInterval = new Vector2(30f, 60f);
-    [SerializeField, Min(1)] private float studyDuration = 10f;
+    [SerializeField] protected TimeManager clock;
+    [SerializeField] private Bed assignedBed;
+    [SerializeField, Range(0, 100)] private int socialReward = 20;
 
-    public Fridge Fridge => fridge;
-    public Transform ComputerSeat => computerSeat;
-    public float StudyDuration => studyDuration;
-    public bool IsComputerOccupied => studying != null && studying.IsUsingComputer;
+    public abstract string DisplayName { get; }
+    public virtual bool IsComputerOccupied => false;
+    protected abstract (string question, string answer)[] CreateTopics();
+    protected abstract void OnHourChanged(int hour);
 
+    protected readonly StateMachine machine = new StateMachine();
+    protected SleepingState sleeping;
+    protected IdleState idle;
+    protected SpeakingState speaking;
+    private CapsuleCollider conversationTarget;
     private static readonly int MoveX = Animator.StringToHash("MoveX");
     private static readonly int MoveY = Animator.StringToHash("MoveY");
-    private readonly StateMachine machine = new StateMachine();
-    private IdleState idle;
-    private EatingState eating;
-    private StudyingState studying;
-    [SerializeField, Range(0, 100)] private int socialReward = 20;
-    private SpeakingState speaking;
-    private CapsuleCollider conversationTarget;
-    private StudySchedule schedule;
-    private bool hungerLow;
     private NavMeshAgent agent;
     private Animator animator;
     private Transform currentSeat;
     private bool moving;
 
-    private void Awake()
+    protected virtual void Awake()
     {
         agent = GetComponent<NavMeshAgent>();
         ResolveDiningChair();
-        speaking = new SpeakingState(this, playerNeeds, socialReward);
+        speaking = new SpeakingState(this, playerNeeds, socialReward, CreateTopics());
+        sleeping = new SleepingState(this, assignedBed);
         idle = new IdleState(this);
-        eating = new EatingState(this);
-        studying = new StudyingState(this);
-        schedule = new StudySchedule(studyInterval);
     }
 
-    // Tambi�n admite escenas abiertas antes de a�adir las referencias a la silla.
     private void ResolveDiningChair()
     {
         if (!tableSeat && idleSeats != null)
@@ -68,32 +59,29 @@ public class RoommateController : MonoBehaviour, IInteractable
 
     private Vector3 DiningHipPosition()
     {
-        // Centro del coj�n en las coordenadas del FBX chairCushion.
         Vector3 cushion = diningChair.TransformPoint(new Vector3(1f, 2.4f, 1f));
         return cushion + diningChair.rotation * diningHipOffset;
     }
 
-    private void OnEnable()
+    protected virtual void OnEnable()
     {
-        if (!playerNeeds || !fridge || !fridgeTarget || !computerSeat || idleSeats == null || idleSeats.Length == 0)
+        if (!clock || !assignedBed || !playerNeeds || idleSeats == null || idleSeats.Length == 0)
         {
-            Debug.LogError("Faltan referencias del compa�ero en el Inspector.", this);
+            Debug.LogError("Faltan referencias del compañero en el Inspector.", this);
             enabled = false;
             return;
         }
-        playerNeeds.OnNeedsChanged += CheckHunger;
-        schedule.StudyRequested += StartStudying;
+        clock.HourChanged += OnHourChanged;
     }
 
-    private void OnDisable()
+    protected virtual void OnDisable()
     {
-        if (playerNeeds) playerNeeds.OnNeedsChanged -= CheckHunger;
-        schedule.StudyRequested -= StartStudying;
+        if (clock) clock.HourChanged -= OnHourChanged;
         machine.ChangeState(null);
         if (conversationTarget) conversationTarget.enabled = false;
     }
 
-    private void Start()
+    protected void Start()
     {
         if (TryGetComponent<AvatarCustomization>(out var avatar))
         {
@@ -102,49 +90,31 @@ public class RoommateController : MonoBehaviour, IInteractable
         }
     }
 
-    public bool CanInteract() => isActiveAndEnabled && currentSeat &&
-        (machine.CurrentState == idle || machine.CurrentState == studying);
+    protected virtual bool AllowsInteraction => machine.CurrentState == idle || IsComputerOccupied;
 
-    public string GetInteractionText() => CanInteract() ? "Pulsa E para hablar con Álvaro" : "";
+    public bool CanInteract() => isActiveAndEnabled && !clock.IsChangingDay && currentSeat && AllowsInteraction;
 
-    public void Interact(Needs characterNeeds)
+    public virtual string GetInteractionText() => CanInteract() ? $"Pulsa E para hablar con {DisplayName}" : "";
+
+    public virtual void Interact(Needs characterNeeds)
     {
         if (CanInteract() && characterNeeds == playerNeeds)
             machine.PauseFor(speaking);
     }
 
-    public void FinishSpeaking()
-    {
-        machine.Resume();
-        CheckHunger();
-    }
+    public virtual void FinishSpeaking() => machine.Resume();
 
-    private void CheckHunger()
+    protected void ChangeTo(IState state)
     {
-        // Solo una visita por bajada de 40, aunque Needs avise cada frame.
-        if (machine.CurrentState == speaking) return;
-        bool low = playerNeeds.hunger < 40f;
-        if (low == hungerLow) return;
-        hungerLow = low;
-        if (low && fridge.HasFood() && machine.CurrentState != eating)
-            machine.ChangeState(eating);
-    }
-
-    private void StartStudying()
-    {
-        machine.ChangeState(studying);
+        if (machine.CurrentState != state) machine.ChangeState(state);
     }
 
     public void ReturnToIdle() => machine.ChangeState(idle);
 
-    private void Update()
+    protected virtual void Update()
     {
-        if (machine.CurrentState == null)
-        {
-            ReturnToIdle();
-            CheckHunger();
-        }
-        if (machine.CurrentState == idle) schedule.Tick(Time.deltaTime);
+        if (clock.IsChangingDay) return;
+        if (machine.CurrentState == null) OnHourChanged((int)clock.hour);
         machine.Update();
 
         if (animator == null || animator.runtimeAnimatorController == null)
@@ -160,20 +130,26 @@ public class RoommateController : MonoBehaviour, IInteractable
         animator.SetFloat(MoveX, movement.x);
         animator.SetFloat(MoveY, movement.y);
     }
-    public Transform ChooseSeat() => idleSeats[Random.Range(0, idleSeats.Length)];
+
+    public Transform[] IdleSeats => idleSeats;
+
+    public bool PlaceAtBedside(Vector3 point)
+    {
+        return agent.isOnNavMesh &&
+            NavMesh.SamplePosition(point, out var hit, 1.25f, agent.areaMask) &&
+            agent.Warp(hit.position);
+    }
 
     public void MoveToSeat(Transform seat)
     {
         if (!seat) return;
-        // Al sof� se llega por delante y a las sillas por detr�s.
         float offset = seat == idleSeats[0] ? 0.85f : -0.85f;
         Vector3 target = seat == tableSeat && diningChair ? DiningHipPosition() : seat.position;
         MoveTo(target + seat.forward * offset);
     }
 
-    public void MoveToFridge() => MoveTo(fridgeTarget.position);
 
-    private void MoveTo(Vector3 point)
+    public void MoveTo(Vector3 point)
     {
         moving = agent.isOnNavMesh &&
             NavMesh.SamplePosition(point, out var hit, 1.25f, agent.areaMask) &&
@@ -197,7 +173,6 @@ public class RoommateController : MonoBehaviour, IInteractable
     {
         StopMoving();
         currentSeat = seat;
-        // El agente se queda en el pasillo. El rayo debe detectar el torso sentado.
         if (!conversationTarget)
         {
             var target = new GameObject("ConversationTarget");
@@ -219,9 +194,15 @@ public class RoommateController : MonoBehaviour, IInteractable
     }
 
     // El agente queda en el pasillo. Solo se coloca el esqueleto en el asiento.
-    private void LateUpdate()
+    protected void LateUpdate()
     {
-        if (!currentSeat || !animator || !animator.isHuman) return;
+        if (!animator || !animator.isHuman) return;
+        if (sleeping.InBed)
+        {
+            sleeping.ApplyPose(animator);
+            return;
+        }
+        if (!currentSeat) return;
         Transform hips = animator.GetBoneTransform(HumanBodyBones.Hips);
         if (currentSeat == tableSeat && diningChair)
         {
@@ -235,7 +216,7 @@ public class RoommateController : MonoBehaviour, IInteractable
             hips.position = currentSeat.position;
         }
         conversationTarget.transform.position = hips.position + Vector3.up * 0.38f;
-        bool atComputer = currentSeat == computerSeat;
+        bool atComputer = IsComputerOccupied;
         if (atComputer)
         {
             Transform spine = animator.GetBoneTransform(HumanBodyBones.Spine);

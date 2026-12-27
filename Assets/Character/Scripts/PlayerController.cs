@@ -22,7 +22,7 @@ public class PlayerController : MonoBehaviour
 
     void Update()
     {
-        if (interactions && interactions.InConversation) return;
+        if (interactions && interactions.InputBlocked) return;
         var keyboard = Keyboard.current;
         var mouse = Mouse.current;
         if (keyboard == null || mouse == null) return; //if there is no keyboard or mouse, do nothing

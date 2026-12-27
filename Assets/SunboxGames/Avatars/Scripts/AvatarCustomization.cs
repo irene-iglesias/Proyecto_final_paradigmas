@@ -585,7 +585,8 @@ namespace Sunbox.Avatars {
             }
 
             // Check if there is a hat and hair doesn't allow it
-            UClothingItem hatClothingInstance = CurrentBase.GetComponentsInChildren<UClothingItem>().Where(item => item.ClothingItem.SlotType == SlotType.Hat).FirstOrDefault();
+            UClothingItem hatClothingInstance = CurrentBase.GetComponentsInChildren<UClothingItem>()
+                .FirstOrDefault(item => item.ClothingItem != null && item.ClothingItem.SlotType == SlotType.Hat);
             if (hatClothingInstance != null && !hatClothingInstance.ClothingItem.IsEmpty && hairInstance.HairItem.HideHairWhenHatEquipped) {
                 _hairGameObject.SetActive(hatClothingInstance == null);
             }

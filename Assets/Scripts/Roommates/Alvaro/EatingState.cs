@@ -2,11 +2,11 @@ using UnityEngine;
 
 public class EatingState : IState
 {
-    private readonly RoommateController roommate;
+    private readonly AlvaroController roommate;
     private bool eating;
     private float elapsed;
 
-    public EatingState(RoommateController roommate)
+    public EatingState(AlvaroController roommate)
     {
         this.roommate = roommate;
     }

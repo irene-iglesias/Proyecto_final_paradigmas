@@ -2620,6 +2620,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 386515a48c052044faedbd8dfeb5b625, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Fridge
+  clock: {fileID: 1444370109}
   maxFood: 5
   currentFood: 0
   hungerRestored: 40
@@ -2751,6 +2752,37 @@ Transform:
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 330036101}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &2147000110
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 2147000111}
+  m_Layer: 0
+  m_Name: ApartmentExit
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &2147000111
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2147000110}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: -14.5, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 492816858}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &2147000100
 GameObject:
@@ -3667,6 +3699,7 @@ Transform:
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
+  - {fileID: 2147000111}
   - {fileID: 246891192}
   - {fileID: 1905191777}
   - {fileID: 1394416037}
@@ -7396,6 +7429,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 4f7fba9fa97916149814901d88e1ce5c, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Bed
+  vega: {fileID: 2147000125}
   energyPerSecond: 15
   extraSleepTime: 3
   maxEnergyToSleep: 80
@@ -11028,6 +11062,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 4f7fba9fa97916149814901d88e1ce5c, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Bed
+  vega: {fileID: 2147000125}
   energyPerSecond: 15
   extraSleepTime: 3
   maxEnergyToSleep: 80
@@ -11382,6 +11417,7 @@ Transform:
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
+  - {fileID: 2147000121}
   - {fileID: 2147000101}
   - {fileID: 1212385893}
   - {fileID: 550859238}
@@ -12221,6 +12257,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 4f7fba9fa97916149814901d88e1ce5c, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Bed
+  vega: {fileID: 2147000125}
   energyPerSecond: 15
   extraSleepTime: 3
   maxEnergyToSleep: 80
@@ -13022,6 +13059,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e38fa68c87121fe41bd7b2a15ec708db, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Needs
+  clock: {fileID: 1444370109}
   hunger: 100
   energy: 100
   hygiene: 100
@@ -19388,9 +19426,13 @@ MonoBehaviour:
   m_GameObject: {fileID: 8077000016095065010}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: e8483280b0041124d85e4b88bccc6997, type: 3}
+  m_Script: {fileID: 11500000, guid: 8597935cf2db4679a95db29c1426f64d, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::RoommateController
+  m_EditorClassIdentifier: Assembly-CSharp::AlvaroController
+  socialReward: 20
+  clock: {fileID: 1444370109}
+  assignedBed: {fileID: 1715486793}
+  apartmentExit: {fileID: 2147000111}
   playerNeeds: {fileID: 1954353725}
   fridge: {fileID: 330036107}
   idleSeats:
@@ -43628,6 +43670,278 @@ MeshRenderer:
   m_SortingOrder: 0
   m_MaskInteraction: 0
   m_AdditionalVertexStreams: {fileID: 0}
+--- !u!1001 &2147000120
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 1756765184}
+    m_Modifications:
+    - target: {fileID: 558158365799373879, guid: 42eb885b704d5364ebe109bc812b81da, type: 3}
+      propertyPath: m_Name
+      value: Vega
+      objectReference: {fileID: 0}
+    - target: {fileID: 6256748627353719551, guid: 42eb885b704d5364ebe109bc812b81da, type: 3}
+      propertyPath: m_ApplyRootMotion
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 558158365799373877, guid: 42eb885b704d5364ebe109bc812b81da, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 7.9
+      objectReference: {fileID: 0}
+    - target: {fileID: 558158365799373877, guid: 42eb885b704d5364ebe109bc812b81da, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: -1.354
+      objectReference: {fileID: 0}
+    - target: {fileID: 558158365799373877, guid: 42eb885b704d5364ebe109bc812b81da, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 1.65
+      objectReference: {fileID: 0}
+    - target: {fileID: 558158365799373877, guid: 42eb885b704d5364ebe109bc812b81da, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 558158365799373877, guid: 42eb885b704d5364ebe109bc812b81da, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: -0.9238795
+      objectReference: {fileID: 0}
+    - target: {fileID: 558158365799373877, guid: 42eb885b704d5364ebe109bc812b81da, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 558158365799373877, guid: 42eb885b704d5364ebe109bc812b81da, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 0.3826834
+      objectReference: {fileID: 0}
+    - target: {fileID: 558158365799373877, guid: 42eb885b704d5364ebe109bc812b81da, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 558158365799373877, guid: 42eb885b704d5364ebe109bc812b81da, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: -135
+      objectReference: {fileID: 0}
+    - target: {fileID: 558158365799373877, guid: 42eb885b704d5364ebe109bc812b81da, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 558158365799373877, guid: 42eb885b704d5364ebe109bc812b81da, type: 3}
+      propertyPath: m_LocalScale.x
+      value: 1.1
+      objectReference: {fileID: 0}
+    - target: {fileID: 558158365799373877, guid: 42eb885b704d5364ebe109bc812b81da, type: 3}
+      propertyPath: m_LocalScale.y
+      value: 1.1
+      objectReference: {fileID: 0}
+    - target: {fileID: 558158365799373877, guid: 42eb885b704d5364ebe109bc812b81da, type: 3}
+      propertyPath: m_LocalScale.z
+      value: 1.1
+      objectReference: {fileID: 0}
+    - target: {fileID: 558158365799373876, guid: 42eb885b704d5364ebe109bc812b81da, type: 3}
+      propertyPath: Preset
+      value:
+      objectReference: {fileID: 0}
+    - target: {fileID: 558158365799373876, guid: 42eb885b704d5364ebe109bc812b81da, type: 3}
+      propertyPath: CurrentGender
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 558158365799373876, guid: 42eb885b704d5364ebe109bc812b81da, type: 3}
+      propertyPath: BodyHeight
+      value: 1.69
+      objectReference: {fileID: 0}
+    - target: {fileID: 558158365799373876, guid: 42eb885b704d5364ebe109bc812b81da, type: 3}
+      propertyPath: BodyFat
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 558158365799373876, guid: 42eb885b704d5364ebe109bc812b81da, type: 3}
+      propertyPath: BodyMuscle
+      value: 18
+      objectReference: {fileID: 0}
+    - target: {fileID: 558158365799373876, guid: 42eb885b704d5364ebe109bc812b81da, type: 3}
+      propertyPath: BreastSize
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 558158365799373876, guid: 42eb885b704d5364ebe109bc812b81da, type: 3}
+      propertyPath: NoseLength
+      value: -12
+      objectReference: {fileID: 0}
+    - target: {fileID: 558158365799373876, guid: 42eb885b704d5364ebe109bc812b81da, type: 3}
+      propertyPath: LipsWidth
+      value: 22
+      objectReference: {fileID: 0}
+    - target: {fileID: 558158365799373876, guid: 42eb885b704d5364ebe109bc812b81da, type: 3}
+      propertyPath: JawWidth
+      value: -16
+      objectReference: {fileID: 0}
+    - target: {fileID: 558158365799373876, guid: 42eb885b704d5364ebe109bc812b81da, type: 3}
+      propertyPath: BrowWidth
+      value: 10
+      objectReference: {fileID: 0}
+    - target: {fileID: 558158365799373876, guid: 42eb885b704d5364ebe109bc812b81da, type: 3}
+      propertyPath: BrowHeight
+      value: 18
+      objectReference: {fileID: 0}
+    - target: {fileID: 558158365799373876, guid: 42eb885b704d5364ebe109bc812b81da, type: 3}
+      propertyPath: EyesSize
+      value: 16
+      objectReference: {fileID: 0}
+    - target: {fileID: 558158365799373876, guid: 42eb885b704d5364ebe109bc812b81da, type: 3}
+      propertyPath: EyesClosedDefault
+      value: 5
+      objectReference: {fileID: 0}
+    - target: {fileID: 558158365799373876, guid: 42eb885b704d5364ebe109bc812b81da, type: 3}
+      propertyPath: SkinMaterialIndex
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 558158365799373876, guid: 42eb885b704d5364ebe109bc812b81da, type: 3}
+      propertyPath: HairStyleIndex
+      value: 2
+      objectReference: {fileID: 0}
+    - target: {fileID: 558158365799373876, guid: 42eb885b704d5364ebe109bc812b81da, type: 3}
+      propertyPath: HairMaterialIndex
+      value: 2
+      objectReference: {fileID: 0}
+    - target: {fileID: 558158365799373876, guid: 42eb885b704d5364ebe109bc812b81da, type: 3}
+      propertyPath: FacialHairStyleIndex
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 558158365799373876, guid: 42eb885b704d5364ebe109bc812b81da, type: 3}
+      propertyPath: FacialHairMaterialIndex
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 558158365799373876, guid: 42eb885b704d5364ebe109bc812b81da, type: 3}
+      propertyPath: EyeMaterialIndex
+      value: 2
+      objectReference: {fileID: 0}
+    - target: {fileID: 558158365799373876, guid: 42eb885b704d5364ebe109bc812b81da, type: 3}
+      propertyPath: NailsMaterialIndex
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 558158365799373876, guid: 42eb885b704d5364ebe109bc812b81da, type: 3}
+      propertyPath: ClothingItemTop
+      value:
+      objectReference: {fileID: 11400000, guid: 8246b73db22e13046806923906bd0224, type: 2}
+    - target: {fileID: 558158365799373876, guid: 42eb885b704d5364ebe109bc812b81da, type: 3}
+      propertyPath: ClothingItemTopVariationIndex
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 558158365799373876, guid: 42eb885b704d5364ebe109bc812b81da, type: 3}
+      propertyPath: ClothingItemBottom
+      value:
+      objectReference: {fileID: 11400000, guid: f571dc39c94943d4987dd465b5ce905f, type: 2}
+    - target: {fileID: 558158365799373876, guid: 42eb885b704d5364ebe109bc812b81da, type: 3}
+      propertyPath: ClothingItemBottomVariationIndex
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 558158365799373876, guid: 42eb885b704d5364ebe109bc812b81da, type: 3}
+      propertyPath: ClothingItemShoes
+      value:
+      objectReference: {fileID: 11400000, guid: 715abc93da9146c49b033af2b19b1e60, type: 2}
+    - target: {fileID: 558158365799373876, guid: 42eb885b704d5364ebe109bc812b81da, type: 3}
+      propertyPath: ClothingItemShoesVariationIndex
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 558158365799373876, guid: 42eb885b704d5364ebe109bc812b81da, type: 3}
+      propertyPath: ClothingItemHat
+      value:
+      objectReference: {fileID: 11400000, guid: 7ac7070522602e743b253284bdbdd7f5, type: 2}
+    - target: {fileID: 558158365799373876, guid: 42eb885b704d5364ebe109bc812b81da, type: 3}
+      propertyPath: ClothingItemHatVariationIndex
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 558158365799373876, guid: 42eb885b704d5364ebe109bc812b81da, type: 3}
+      propertyPath: ClothingItemGlasses
+      value:
+      objectReference: {fileID: 11400000, guid: 75e434f18a59afc4ab2670613b653aef, type: 2}
+    - target: {fileID: 558158365799373876, guid: 42eb885b704d5364ebe109bc812b81da, type: 3}
+      propertyPath: ClothingItemGlassesVariationIndex
+      value: 0
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 558158365799373879, guid: 42eb885b704d5364ebe109bc812b81da, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 2147000123}
+    - targetCorrespondingSourceObject: {fileID: 558158365799373879, guid: 42eb885b704d5364ebe109bc812b81da, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 2147000124}
+    - targetCorrespondingSourceObject: {fileID: 558158365799373879, guid: 42eb885b704d5364ebe109bc812b81da, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 2147000125}
+  m_SourcePrefab: {fileID: 100100000, guid: 42eb885b704d5364ebe109bc812b81da, type: 3}
+--- !u!4 &2147000121 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 558158365799373877, guid: 42eb885b704d5364ebe109bc812b81da, type: 3}
+  m_PrefabInstance: {fileID: 2147000120}
+  m_PrefabAsset: {fileID: 0}
+--- !u!1 &2147000122 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 558158365799373879, guid: 42eb885b704d5364ebe109bc812b81da, type: 3}
+  m_PrefabInstance: {fileID: 2147000120}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &2147000123
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2147000122}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 507e53cb54e74e56b02f6c64bf6296d8, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::VegaAppearance
+  greenEyes: {fileID: 2800000, guid: 929ac201226759d46bd3fd3522455480, type: 3}
+  dressMesh: {fileID: 8330488406106779890, guid: d5be096d361e2de4093622f5a2bb1533, type: 3}
+  dressFabric: {fileID: 2800000, guid: 2a802483c00c57b41b5e11af59321875, type: 3}
+--- !u!195 &2147000124
+NavMeshAgent:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2147000122}
+  m_Enabled: 1
+  m_AgentTypeID: 0
+  m_Radius: 0.3
+  m_Speed: 2
+  m_Acceleration: 8
+  avoidancePriority: 45
+  m_AngularSpeed: 360
+  m_StoppingDistance: 0.2
+  m_AutoTraverseOffMeshLink: 1
+  m_AutoBraking: 1
+  m_AutoRepath: 1
+  m_Height: 1.8
+  m_BaseOffset: 0
+  m_WalkableMask: 4294967295
+  m_ObstacleAvoidanceType: 4
+--- !u!114 &2147000125
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2147000122}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7c164efaa05e4b18bb680d4312cb279b, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::VegaController
+  musicClip: {fileID: 8300000, guid: f2820ddf2e5d4f4782eb8e99ba6edf09, type: 3}
+  clock: {fileID: 1444370109}
+  assignedBed: {fileID: 1139741937}
+  playerNeeds: {fileID: 1954353725}
+  socialReward: 30
+  idleSeats:
+  - {fileID: 2147000101}
+  - {fileID: 2147000103}
+  tableSeat: {fileID: 2147000103}
+  diningChair: {fileID: 138952430}
+  diningHipOffset: {x: 0, y: 0.11, z: 0.015}
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0
