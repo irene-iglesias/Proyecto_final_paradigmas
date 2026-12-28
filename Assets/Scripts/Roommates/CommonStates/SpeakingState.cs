@@ -63,9 +63,9 @@ public class SpeakingState : IState
 
         answered = true;
         int index = first + choice;
-        float before = player.social;
+        double before = player.social;
         player.RestoreSocial(reward);
-        panel.ShowAnswer(topics[index].answer, player.social - before);
+        panel.ShowAnswer(topics[index].answer, (float)(player.social - before));
     }
 
     public void Exit()

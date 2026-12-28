@@ -10,14 +10,14 @@ public class InteractionController : MonoBehaviour
     public bool InputBlocked => InConversation || (playerNeeds && playerNeeds.IsChangingDay);
     public Camera playerCamera;
     public Needs playerNeeds;
-    public float interactionDistance = 3f;
+    public double interactionDistance = 3f;
 
     public TextMeshProUGUI interactionText;
 
     private Coroutine messageCoroutine;
     private bool showingTemporaryMessage = false; //Indicates if we are showing a message 
 
-    private float messageEndTime = 0f;
+    private double messageEndTime = 0f;
 
     void Start()
     {
@@ -53,7 +53,7 @@ public class InteractionController : MonoBehaviour
         Ray ray = new Ray(playerCamera.transform.position,playerCamera.transform.forward);
         
         // If the ray is collading with a collider 
-        if (Physics.Raycast(ray, out RaycastHit hit, interactionDistance, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Collide))
+        if (Physics.Raycast(ray, out RaycastHit hit, (float)interactionDistance, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Collide))
         {
             // We check if the collider is an interactive object (implements IInteractable)
             IInteractable interactable = hit.collider.GetComponentInParent<IInteractable>();
@@ -81,6 +81,13 @@ public class InteractionController : MonoBehaviour
                     if (bed != null && !bed.IsSleeping)
                     {
                         ShowTemporaryMessage("No tienes sueño");
+                    }
+
+                    Computer computer = hit.collider.GetComponentInParent<Computer>();
+
+                    if (computer != null && !computer.IsStudying)
+                    {
+                        ShowTemporaryMessage("Necesitas todas las barras por encima de " + computer.minNeedsToStart + " para estudiar");
                     }
              
                 }
