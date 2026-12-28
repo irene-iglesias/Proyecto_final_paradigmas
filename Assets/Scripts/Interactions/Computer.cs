@@ -235,8 +235,12 @@ public class Computer : MonoBehaviour, IInteractable
         studyCanvas = new GameObject("StudyCanvas");
         Canvas canvas = studyCanvas.AddComponent<Canvas>();
         canvas.renderMode = RenderMode.ScreenSpaceOverlay;
-        canvas.sortingOrder = 10; //in front of everything, so we can click the buttons
-        studyCanvas.AddComponent<CanvasScaler>();
+        canvas.sortingOrder = -1; //behind the needs bars, so we can see them while studying
+
+        //the study screen changes its size with the window, like the needs bars, so it doesn't cover them
+        CanvasScaler scaler = studyCanvas.AddComponent<CanvasScaler>();
+        scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
+        scaler.referenceResolution = new Vector2(1400f, 788f); 
         studyCanvas.AddComponent<GraphicRaycaster>(); //it lets us click the buttons
 
         //dark screen behind the computer

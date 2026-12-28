@@ -647,7 +647,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 1}
   m_AnchorMax: {x: 0, y: 1}
-  m_AnchoredPosition: {x: 130, y: -410}
+  m_AnchoredPosition: {x: 130, y: -210}
   m_SizeDelta: {x: 200, y: 25}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &7559767630652519950
@@ -1048,12 +1048,13 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e38fa68c87121fe41bd7b2a15ec708db, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Needs
+  clock: {fileID: 0}
   hunger: 100
   energy: 100
   hygiene: 100
   social: 100
   study: 0
-  hungerDecay: 0.5
+  hungerDecay: 0.3
   energyDecay: 0.30000001192092896
   hygieneDecay: 0.20000000298023224
   socialDecay: 0.20000000298023224
