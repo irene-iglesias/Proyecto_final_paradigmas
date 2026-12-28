@@ -4426,6 +4426,10 @@ PrefabInstance:
 
 '
       objectReference: {fileID: 0}
+    - target: {fileID: 7386549483556205272, guid: 75c074d126367ce41b253fe055edfaa1, type: 3}
+      propertyPath: clock
+      value: 
+      objectReference: {fileID: 1444370109}
     - target: {fileID: 7906637953080478394, guid: 75c074d126367ce41b253fe055edfaa1, type: 3}
       propertyPath: m_AnchorMax.x
       value: 0
@@ -4438,10 +4442,6 @@ PrefabInstance:
       propertyPath: m_AnchorMin.x
       value: 0
       objectReference: {fileID: 0}
-    - target: {fileID: 7386549483556205272, guid: 75c074d126367ce41b253fe055edfaa1, type: 3}
-      propertyPath: clock
-      value: 
-      objectReference: {fileID: 1444370109}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -5577,7 +5577,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Computer
   minNeedsToStart: 60
-  minNeedsToKeepStudying: 20
+  minNeedsToKeepStudying: 60
   studyPerGame: 5
   studyLostPerGame: 1
   decayWhileStudying: 2
@@ -10132,7 +10132,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Computer
   minNeedsToStart: 60
-  minNeedsToKeepStudying: 20
+  minNeedsToKeepStudying: 60
   studyPerGame: 5
   studyLostPerGame: 1
   decayWhileStudying: 2
