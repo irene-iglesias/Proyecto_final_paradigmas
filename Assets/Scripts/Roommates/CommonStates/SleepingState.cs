@@ -79,7 +79,10 @@ public class SleepingState : IState
 
     public void Exit()
     {
-        if (InBed && bed) bed.Release();
+        if (InBed && bed)
+        {
+            bed.Release();
+        }
         InBed = false;
         roommate.StopMoving();
     }

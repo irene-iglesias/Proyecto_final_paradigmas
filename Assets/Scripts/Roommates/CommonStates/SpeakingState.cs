@@ -1,6 +1,7 @@
 using UnityEngine;
 using UnityEngine.InputSystem;
 
+// State that manages conversations between the player and a roommate.
 public class SpeakingState : IState
 {
     private readonly RoommateController roommate;
@@ -23,11 +24,18 @@ public class SpeakingState : IState
 
     public void Enter()
     {
+        // Enable conversation mode and clear the previous interaction message.
         interactions = player.GetComponent<InteractionController>();
         interactions.InConversation = true;
-        if (interactions.interactionText) interactions.interactionText.text = "";
+
+        if (interactions.interactionText)
+        {
+            interactions.interactionText.text = "";
+        }
+
         answered = false;
 
+        // Shuffle the conversation topics when starting a new cycle.
         if (first == 0)
         {
             for (int i = topics.Length - 1; i > 0; i--)
@@ -37,6 +45,7 @@ public class SpeakingState : IState
             }
         }
 
+        // Create the conversation panel and display three available questions.
         panel = new ConversationPanel(roommate.DisplayName);
         panel.ShowChoices(topics[first].question, topics[first + 1].question, topics[first + 2].question);
     }
@@ -44,34 +53,50 @@ public class SpeakingState : IState
     public void Execute()
     {
         var keys = Keyboard.current;
-        if (!interactions || !interactions.isActiveAndEnabled || keys == null ||
-            keys.escapeKey.wasPressedThisFrame || (answered && keys.enterKey.wasPressedThisFrame))
+
+        // End the conversation if interaction becomes unavailable
+        if (!interactions || !interactions.isActiveAndEnabled || keys == null || keys.escapeKey.wasPressedThisFrame || (answered && keys.enterKey.wasPressedThisFrame))
         {
             roommate.FinishSpeaking();
             return;
         }
+
+        // Prevent the player from selecting more than one question.
         if (answered)
         {
             return;
         }
 
+        // Read the question selected by the player.
         int choice = ConversationPanel.ReadChoice(keys);
+
+        // Wait until the player selects a valid option.
         if (choice < 0)
         {
             return;
         }
 
         answered = true;
+
         int index = first + choice;
+
+        // Restore the player's social need and calculate the actual points gained.
         double before = player.social;
         player.RestoreSocial(reward);
+
+        // Display the roommate's answer and the social points gained.
         panel.ShowAnswer(topics[index].answer, (float)(player.social - before));
     }
 
     public void Exit()
     {
+        // Advance to the next three topics, restarting when the end is reached.
         first = (first + 3) % topics.Length;
+
+        // Close the conversation panel and disable conversation mode.
         panel.Close();
-        if (interactions) interactions.InConversation = false;
+
+        if (interactions)
+            interactions.InConversation = false;
     }
 }

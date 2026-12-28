@@ -22,12 +22,19 @@ public class IdleState : IState
     {
         Transform[] seats = roommate.IdleSeats;  // Seats where roommates can place
         int start = Random.Range(0, seats.Length);
+        // Obtain the available seats and select one randomly
         for (int i = 0; i < seats.Length; i++)
         {
             Transform next = seats[(start + i) % seats.Length];
-            if (!next || !reserved.Add(next)) continue; 
+            if (!next || !reserved.Add(next))
+            {
+                continue;
+            }
 
-            if (seat) reserved.Remove(seat);
+            if (seat)
+            {
+                reserved.Remove(seat);
+            }
             roommate.StandUp();
             seat = next;
             seated = false;
@@ -39,13 +46,16 @@ public class IdleState : IState
 
     public void Execute()
     {
-        if (seated)
+        if (seated) // If the character is seated it doesn't have to do anything
         {
             return; 
         }
-        if (!seat)
+        if (!seat) 
         {
-            if (Time.time >= retryAt) ChangeSeat();
+            if (Time.time >= retryAt)
+            {
+                ChangeSeat();
+            }
             return;
         }
         if (roommate.TripFailed)
@@ -64,9 +74,12 @@ public class IdleState : IState
 
     public void Exit()
     {
+        // Release the reserved seat and reset the state variables
         reserved.Remove(seat);
         seat = null;
         seated = false;
+
+        // Return the roommate to a standing position and stop movement
         roommate.StandUp();
         roommate.StopMoving();
     }
