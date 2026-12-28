@@ -79,7 +79,7 @@ public class Shower : MonoBehaviour, IInteractable
         double hygienePerSecond = (100f - characterNeeds.hygiene) / showerTime;
         double elapsed = 0f;
 
-        while (elapsed < showerTime)
+        while (elapsed < showerTime && !characterNeeds.IsChangingDay)
         {
             elapsed += Time.deltaTime;
 
@@ -97,7 +97,7 @@ public class Shower : MonoBehaviour, IInteractable
         }
 
         //at the end the hygiene is completely full
-        characterNeeds.RestoreHygiene(100f);
+        if (elapsed >= showerTime) characterNeeds.RestoreHygiene(100f);
 
         //the character finishes: we hide the screen and he can move again
         showerCanvas.SetActive(false);

@@ -14,7 +14,37 @@ public class Bed : MonoBehaviour, IInteractable
     public double darkness = 0.6f;
     public double fadeTime = 1f;
 
+    [SerializeField] private VegaController vega;
+    private bool tooNoisy;
+
+    private void OnEnable()
+    {
+        if (!vega) return;
+        vega.MusicChanged += OnMusicChanged;
+        OnMusicChanged(vega.IsPlayingMusic);
+    }
+
+    private void OnDisable()
+    {
+        if (vega) vega.MusicChanged -= OnMusicChanged;
+    }
+
+    private void OnMusicChanged(bool playing)
+    {
+        tooNoisy = playing;
+    }
+
     private bool isSleeping = false;
+    private string sleepingRoommate;
+
+    public bool TryOccupy(string roommateName)
+    {
+        if (isSleeping || sleepingRoommate != null) return false;
+        sleepingRoommate = roommateName;
+        return true;
+    }
+
+    public void Release() => sleepingRoommate = null;
 
     //elements of the sleep screen
     private GameObject sleepCanvas;
@@ -39,6 +69,8 @@ public class Bed : MonoBehaviour, IInteractable
 
     public string GetInteractionText()
     {
+        if (sleepingRoommate != null) return $"{sleepingRoommate} está durmiendo";
+        if (tooNoisy) return "La música de Vega no te deja dormir";
         //while sleeping we don't show this text, the sleep screen already says "Durmiendo..."
         if (isSleeping)
         {
@@ -52,16 +84,12 @@ public class Bed : MonoBehaviour, IInteractable
 
     public bool CanInteract()
     {
-        if (isSleeping)
-        {
-            return false;
-        }
-        return true;
+        return !tooNoisy && !isSleeping && sleepingRoommate == null;
     }
 
     public void Interact(Needs characterNeeds)
     {
-        if (characterNeeds == null)
+        if (characterNeeds == null || !CanInteract())
             return;
 
         //if the character is tired, we start sleeping
@@ -95,7 +123,7 @@ public class Bed : MonoBehaviour, IInteractable
         double totalTime = timeToFill + extraSleepTime;
         double elapsed = 0f;
 
-        while (elapsed < totalTime)
+        while (elapsed < totalTime && !tooNoisy && !characterNeeds.IsChangingDay)
         {
             elapsed += Time.deltaTime;
 

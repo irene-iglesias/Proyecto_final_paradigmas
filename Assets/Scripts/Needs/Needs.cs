@@ -4,6 +4,27 @@ using UnityEngine;
 
 public class Needs : MonoBehaviour
 {
+    [SerializeField] private TimeManager clock;
+    public bool IsChangingDay => clock && clock.IsChangingDay;
+
+    private void OnEnable()
+    {
+        if (clock) clock.OnNewDay += ApplyNight;
+    }
+
+    private void OnDisable()
+    {
+        if (clock) clock.OnNewDay -= ApplyNight;
+    }
+
+    private void ApplyNight(int day)
+    {
+        energy = Mathf.Min(100f, energy + 80f);
+        hunger = Mathf.Max(0f, hunger - 15f);
+        hygiene = Mathf.Max(0f, hygiene - 10f);
+        OnNeedsChanged?.Invoke();
+    }
+
     // We define each need and how much it decreases over time 
     [Header("Necesidades (0-100)")]
     [Range(0, 100)] public double hunger = 100f;
@@ -27,6 +48,7 @@ public class Needs : MonoBehaviour
     // With this function we update the needs as time goes by 
     void Update()
     {
+        if (IsChangingDay) return;
         hunger = Math.Max(0, hunger - hungerDecay * decayMultiplier * Time.deltaTime);
         energy = Math.Max(0, energy - energyDecay * decayMultiplier * Time.deltaTime);
         hygiene = Math.Max(0, hygiene - hygieneDecay * decayMultiplier * Time.deltaTime);

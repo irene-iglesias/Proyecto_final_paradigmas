@@ -1,8 +1,9 @@
-using System.Reflection.Metadata.Ecma335;
 using UnityEngine;
 
 public class Fridge : MonoBehaviour, IInteractable
 {
+    [SerializeField] private TimeManager clock;
+
     [Header("Comida disponible")]
     public int maxFood = 5;
     public int currentFood;
@@ -11,8 +12,20 @@ public class Fridge : MonoBehaviour, IInteractable
 
     void Awake()
     {
-        currentFood = maxFood;
+        Restock();
     }
+
+    private void OnEnable()
+    {
+        if (clock) clock.OnNewDay += RestockForNewDay;
+    }
+
+    private void OnDisable()
+    {
+        if (clock) clock.OnNewDay -= RestockForNewDay;
+    }
+
+    private void RestockForNewDay(int day) => Restock();
 
     public bool HasFood()
     {
