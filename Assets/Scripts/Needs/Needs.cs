@@ -19,9 +19,9 @@ public class Needs : MonoBehaviour
 
     private void ApplyNight(int day)
     {
-        energy = Mathf.Min(100f, energy + 80f);
-        hunger = Mathf.Max(0f, hunger - 15f);
-        hygiene = Mathf.Max(0f, hygiene - 10f);
+        energy = Math.Min(100f, energy + 80f);
+        hunger = Math.Max(0f, hunger - 15f);
+        hygiene = Math.Max(0f, hygiene - 10f);
         OnNeedsChanged?.Invoke();
     }
 
