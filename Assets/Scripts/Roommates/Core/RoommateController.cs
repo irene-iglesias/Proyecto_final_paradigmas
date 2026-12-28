@@ -27,7 +27,7 @@ public abstract class RoommateController : MonoBehaviour, IInteractable
     private static readonly int MoveX = Animator.StringToHash("MoveX");
     private static readonly int MoveY = Animator.StringToHash("MoveY");
     private NavMeshAgent agent;
-    private Animator animator;
+    protected Animator animator;
     private Transform currentSeat;
     private bool moving;
 
@@ -92,7 +92,8 @@ public abstract class RoommateController : MonoBehaviour, IInteractable
 
     protected virtual bool AllowsInteraction => machine.CurrentState == idle || IsComputerOccupied;
 
-    public bool CanInteract() => isActiveAndEnabled && !clock.IsChangingDay && currentSeat && AllowsInteraction;
+    public bool CanInteract() => isActiveAndEnabled && !clock.IsChangingDay &&
+        conversationTarget && conversationTarget.enabled && AllowsInteraction;
 
     public virtual string GetInteractionText() => CanInteract() ? $"Pulsa E para hablar con {DisplayName}" : "";
 
@@ -173,6 +174,12 @@ public abstract class RoommateController : MonoBehaviour, IInteractable
     {
         StopMoving();
         currentSeat = seat;
+        transform.rotation = seat.rotation;
+        EnableInteraction(seat.position + Vector3.up * 0.38f);
+    }
+
+    protected void EnableInteraction(Vector3 position)
+    {
         if (!conversationTarget)
         {
             var target = new GameObject("ConversationTarget");
@@ -183,8 +190,7 @@ public abstract class RoommateController : MonoBehaviour, IInteractable
             conversationTarget.height = 0.9f;
         }
         conversationTarget.enabled = true;
-        conversationTarget.transform.position = seat.position + Vector3.up * 0.38f;
-        transform.rotation = seat.rotation;
+        conversationTarget.transform.position = position;
     }
 
     public void StandUp()
@@ -194,7 +200,7 @@ public abstract class RoommateController : MonoBehaviour, IInteractable
     }
 
     // El agente queda en el pasillo. Solo se coloca el esqueleto en el asiento.
-    protected void LateUpdate()
+    protected virtual void LateUpdate()
     {
         if (!animator || !animator.isHuman) return;
         if (sleeping.InBed)

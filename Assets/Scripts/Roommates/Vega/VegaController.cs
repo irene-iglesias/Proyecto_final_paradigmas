@@ -5,6 +5,9 @@ public class VegaController : RoommateController
     public override string DisplayName => "Vega";
 
     [SerializeField] private AudioClip musicClip;
+    [SerializeField] private Transform danceFloor;
+    private PartyDance dance;
+    private AnimatorCullingMode previousCulling;
     private PlayingMusicState playingMusic;
     private PartyingState party;
     private bool partyPending;
@@ -26,6 +29,7 @@ public class VegaController : RoommateController
         source.spatialBlend = 0f;
         source.volume = 0.65f;
         source.clip = musicClip;
+        dance = new PartyDance(danceFloor, source);
         playingMusic = new PlayingMusicState(this, source);
         party = new PartyingState(this, playingMusic, playerNeeds, clock);
         musicHour = Random.Range(14, 19);
@@ -65,9 +69,42 @@ public class VegaController : RoommateController
         else machine.Resume();
     }
 
+    internal void GoToDanceFloor()
+    {
+        MoveTo(danceFloor.position);
+    }
+
+    internal void StartDancing()
+    {
+        StopMoving();
+        // El Animator debe renovar la pose aunque el jugador mire hacia otro lado.
+        if (animator)
+        {
+            previousCulling = animator.cullingMode;
+            animator.cullingMode = AnimatorCullingMode.AlwaysAnimate;
+        }
+        transform.rotation = danceFloor.rotation * Quaternion.Euler(0, 205f, 0);
+        EnableInteraction(transform.position + Vector3.up * 1.15f);
+        dance.SetActive(true);
+    }
+
+    internal void StopDancing()
+    {
+        if (dance.Active && animator) animator.cullingMode = previousCulling;
+        dance.SetActive(false);
+        StopMoving();
+        StandUp();
+    }
+
+    protected override void LateUpdate()
+    {
+        base.LateUpdate();
+        if (dance.Active) dance.Animate(animator, transform);
+    }
+
     internal void EndParty()
     {
-        if (machine.CurrentState == party) machine.Resume();
+        if (machine.CurrentState == party) ReturnToIdle();
     }
 
     [ContextMenu("Probar fiesta")]
@@ -102,9 +139,8 @@ public class VegaController : RoommateController
             partyPending = false;
             musicPending = false;
             partiesThisWeek++;
-            // Volver al asiento antes de pausar evita apilar dos estados temporales.
-            if (machine.CurrentState == playingMusic) machine.Resume();
-            machine.PauseFor(party);
+            // Salir de Idle libera la silla para Álvaro.
+            machine.ChangeState(party);
             return;
         }
         // Espera a que termine el diálogo o el trayecto hasta el asiento.

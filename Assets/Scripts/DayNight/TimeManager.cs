@@ -19,6 +19,7 @@ public class TimeManager : MonoBehaviour
     public event Action<int> OnNewDay;
     public event Action OnWeekFinished;
     public bool IsChangingDay { get; private set; }
+    public bool IsFastForwarding { get; set; }
 
     private int lastHour = -1;
     private TimeState currentState;
@@ -47,7 +48,8 @@ public class TimeManager : MonoBehaviour
             return;
         }
 
-        AdvanceHours(secondsPerGameHour > 0 ? Time.deltaTime / secondsPerGameHour : 0);
+        if (!IsFastForwarding && secondsPerGameHour > 0)
+            AdvanceHours(Time.deltaTime / secondsPerGameHour);
         overlay.UpdateWarning(Time.deltaTime);
         RefreshScene();
     }

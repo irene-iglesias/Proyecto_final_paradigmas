@@ -9,10 +9,20 @@ public class PartyingState : IState
     private readonly TimeManager clock;
     private InteractionController interactions;
     private ConversationPanel panel;
+    private bool walking;
     private bool joined;
     private bool asked;
     private bool answered;
-    private bool ending;
+    private double endHour;
+    private double joinStart, joinEnd;
+    private float elapsed, animationTime;
+    private string EndTime => FormatTime(endHour);
+
+    private static string FormatTime(double hour)
+    {
+        int minutes = (int)(hour * 60);
+        return $"{minutes / 60:00}:{minutes % 60:00}";
+    }
 
     public PartyingState(VegaController vega, PlayingMusicState music, Needs player, TimeManager clock)
     {
@@ -26,7 +36,10 @@ public class PartyingState : IState
     {
         joined = false;
         asked = false;
-        ending = false;
+        endHour = TimeManager.ClosingTime;
+        animationTime = 0;
+        walking = true;
+        vega.GoToDanceFloor();
         music.Enter();
         interactions = player.GetComponent<InteractionController>();
         interactions.ShowTemporaryMessage("¡Vega ha montado una fiesta! Acércate a ella para participar.");
@@ -41,25 +54,47 @@ public class PartyingState : IState
         answered = joined && asked;
         if (answered)
         {
-            panel.ShowMessage("¡Mañana recogemos! A las once se acaba la fiesta.");
+            panel.ShowMessage($"A las {EndTime} recogemos, prometido.");
             return;
         }
         panel.ShowChoices(
-            joined ? "Ya has participado" : "¡Me apunto!   2 h   ·   +50 Social   ·   -30 Energía",
-            joined ? "Ya has participado" : "Solo un rato   1 h   ·   +25 Social   ·   -15 Energía",
-            asked ? "Vega ya te ha dicho que no" : "¿Puedes terminar la fiesta? Mañana tengo examen.",
-            "La fiesta termina a las 23:00      ·      Esc para salir");
+            joined ? "Ya has participado" : $"Me quedo hasta el final ({EndTime})",
+            joined ? "Ya has participado" : "Solo un rato (hasta 1 hora)",
+            asked ? $"Ya has hablado con Vega. Termina a las {EndTime}" : "¿Puedes terminar la fiesta? Mañana tengo examen.",
+            "Por hora: +25 Social y -15 Energía (máximo 2 h de efectos)   ·   Esc para salir");
     }
 
     public void Execute()
     {
+        if (animationTime > 0)
+        {
+            UpdateParticipation();
+            return;
+        }
+        if (clock.hour >= endHour)
+        {
+            vega.EndParty();
+            return;
+        }
+        if (walking)
+        {
+            if (vega.TripFailed)
+            {
+                Debug.LogWarning("Vega no puede llegar a la alfombra del salón.", vega);
+                vega.EndParty();
+                return;
+            }
+            if (!vega.HasArrived()) return;
+            walking = false;
+            vega.StartDancing();
+        }
+
         if (panel == null) return;
         var keys = Keyboard.current;
         if (!interactions || !interactions.isActiveAndEnabled || keys == null ||
             keys.escapeKey.wasPressedThisFrame || (answered && keys.enterKey.wasPressedThisFrame))
         {
             CloseInvitation();
-            if (ending) vega.EndParty();
             return;
         }
         if (answered) return;
@@ -69,30 +104,53 @@ public class PartyingState : IState
         {
             asked = true;
             answered = true;
-            ending = Random.value < 0.5f;
-            if (ending) music.Exit();
-            panel.ShowMessage(ending ? "Vale, ya he quitado la música. ¡Suerte mañana!" :
-                "¡Pero si acabamos de empezar! A las once recogemos, prometido.");
+            if (Random.value < 0.5f && clock.hour + 1.5 < endHour)
+            {
+                endHour = clock.hour + 1.5;
+                panel.ShowMessage($"Vale, dame una hora y media. A las {EndTime} les digo que se vayan.");
+            }
+            else
+            {
+                panel.ShowMessage("Venga, déjanos hasta las once. Te prometo que a esa hora recogemos.");
+            }
         }
         else if ((choice == 0 || choice == 1) && !joined)
         {
-            Join(choice == 0 ? 2 : 1);
+            Join(choice == 0);
         }
     }
 
-    private void Join(int hours)
+    private void Join(bool untilEnd)
     {
         joined = true;
-        answered = true;
-        // Si queda menos tiempo, solo cuenta lo que se disfruta antes del cierre.
-        float duration = Mathf.Min(hours, (float)(TimeManager.ClosingTime - clock.hour));
-        float social = player.social;
-        float energy = player.energy;
-        player.RestoreSocial(25f * duration);
-        player.RestoreEnergy(-15f * duration);
-        panel.ShowMessage($"¡Qué bien que te hayas quedado!\n+{player.social - social:0.#} Social     -{energy - player.energy:0.#} Energía");
-        // El cambio de día puede cerrar este mismo panel.
-        clock.AdvanceHours(hours);
+        joinStart = clock.hour;
+        joinEnd = untilEnd ? endHour : System.Math.Min(endHour, joinStart + 1);
+        elapsed = 0;
+        animationTime = untilEnd ? 5f : 3f;
+        clock.IsFastForwarding = true;
+        panel.StartProgress($"De fiesta hasta las {FormatTime(joinEnd)}");
+    }
+
+    private void UpdateParticipation()
+    {
+        elapsed += Time.deltaTime;
+        float progress = Mathf.Clamp01(elapsed / animationTime);
+        double target = joinStart + (joinEnd - joinStart) * progress;
+        panel.UpdateProgress(progress, FormatTime(target));
+
+        if (progress >= 1f)
+        {
+            animationTime = 0;
+            clock.IsFastForwarding = false;
+            float hours = Mathf.Min(2f, (float)(joinEnd - joinStart));
+            player.RestoreSocial(25f * hours);
+            player.RestoreEnergy(-15f * hours);
+            CloseInvitation();
+        }
+
+        // A las 23:00 el reloj cierra la fiesta y lanza el fundido de fin de día.
+        clock.AdvanceHours(target - clock.hour);
+        if (!clock.IsChangingDay && clock.hour >= endHour) vega.EndParty();
     }
 
     private void CloseInvitation()
@@ -105,7 +163,9 @@ public class PartyingState : IState
 
     public void Exit()
     {
+        if (animationTime > 0) clock.IsFastForwarding = false;
         CloseInvitation();
-        if (!ending) music.Exit();
+        music.Exit();
+        vega.StopDancing();
     }
 }
