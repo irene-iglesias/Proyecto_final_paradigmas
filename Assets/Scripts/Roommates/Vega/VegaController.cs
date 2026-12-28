@@ -4,21 +4,20 @@ public class VegaController : RoommateController
 {
     public override string DisplayName => "Vega";
 
-    [SerializeField] private AudioClip musicClip;
-    [SerializeField] private Transform danceFloor;
+    [SerializeField] private AudioClip musicClip; //Music that Vega reproduce 
+    [SerializeField] private Transform danceFloor; //Position of the dance floor
     private PartyDance dance;
     private AnimatorCullingMode previousCulling;
     private PlayingMusicState playingMusic;
     private PartyingState party;
     private bool partyPending;
     private int lastPartyRoll = -1;
-    private int partyWeek;
-    private int partiesThisWeek;
+    private int partiesStarted;
     private int musicHour;
     private bool musicPending;
 
-    public bool IsPlayingMusic { get; private set; }
-    public event System.Action<bool> MusicChanged;
+    public bool IsPlayingMusic { get; private set; } // Indicate if Vega is reproducing music
+    public event System.Action<bool> MusicChanged; // Event to notify other components when the music starts or ends 
 
     protected override void Awake()
     {
@@ -38,7 +37,10 @@ public class VegaController : RoommateController
     [ContextMenu("Probar música")]
     private void RequestMusic()
     {
-        if (Application.isPlaying && !IsPlayingMusic) musicPending = true;
+        if (Application.isPlaying && !IsPlayingMusic)
+        {
+            musicPending = true;
+        }
     }
 
     internal void NotifyMusic(bool playing)
@@ -51,8 +53,14 @@ public class VegaController : RoommateController
 
     public override string GetInteractionText()
     {
-        if (machine.CurrentState == party && CanInteract()) return "Pulsa E para hablar con Vega en la fiesta";
-        if (IsPlayingMusic && CanInteract()) return "Pulsa E para pedirle a Vega que baje la música";
+        if (machine.CurrentState == party && CanInteract())
+        {
+            return "Pulsa E para hablar con Vega en la fiesta";
+        }
+        if (IsPlayingMusic && CanInteract())
+        {
+            return "Pulsa E para pedirle a Vega que baje la música";
+        }
         return base.GetInteractionText();
     }
 
@@ -64,9 +72,18 @@ public class VegaController : RoommateController
             return;
         }
 
-        if (!CanInteract() || characterNeeds != playerNeeds) return;
-        if (machine.CurrentState == party) party.OpenInvitation();
-        else machine.Resume();
+        if (!CanInteract() || characterNeeds != playerNeeds)
+        {
+            return;
+        }
+        if (machine.CurrentState == party)
+        {
+            party.OpenInvitation();
+        }
+        else
+        {
+            machine.Resume();
+        }
     }
 
     internal void GoToDanceFloor()
@@ -77,7 +94,8 @@ public class VegaController : RoommateController
     internal void StartDancing()
     {
         StopMoving();
-        // El Animator debe renovar la pose aunque el jugador mire hacia otro lado.
+
+        // The animation to allow the character to dance
         if (animator)
         {
             previousCulling = animator.cullingMode;
@@ -90,7 +108,11 @@ public class VegaController : RoommateController
 
     internal void StopDancing()
     {
-        if (dance.Active && animator) animator.cullingMode = previousCulling;
+        // Return to the normal animation
+        if (dance.Active && animator)
+        {
+            animator.cullingMode = previousCulling;
+        }
         dance.SetActive(false);
         StopMoving();
         StandUp();
@@ -99,14 +121,22 @@ public class VegaController : RoommateController
     protected override void LateUpdate()
     {
         base.LateUpdate();
-        if (dance.Active) dance.Animate(animator, transform);
+        if (dance.Active)
+        {
+            dance.Animate(animator, transform);
+        }
     }
 
     internal void EndParty()
     {
-        if (machine.CurrentState == party) ReturnToIdle();
+        if (machine.CurrentState == party)
+        {
+            ReturnToIdle();
+        }
     }
 
+
+    // Manually request time off to conduct tests.
     [ContextMenu("Probar fiesta")]
     private void RequestParty()
     {
@@ -117,66 +147,78 @@ public class VegaController : RoommateController
         }
     }
 
-    // Un único sorteo por tarde, incluso si el reloj se salta las 19:00.
+    // This method decides randomly if there is going to be a party
     private void PlanParty()
     {
-        if (lastPartyRoll == clock.day) return;
-        lastPartyRoll = clock.day;
-        int week = (clock.day - 1) / 7;
-        if (week != partyWeek)
+        if (lastPartyRoll == clock.day)
         {
-            partyWeek = week;
-            partiesThisWeek = 0;
+            return;
         }
-        partyPending = partiesThisWeek < 3 && Random.value < 0.35f;
+        lastPartyRoll = clock.day;
+        partyPending = partiesStarted < 3 && Random.value < 0.35f;
     }
 
     protected override void Update()
     {
         base.Update();
+        //Vega is in idle or playing music 
         if (partyPending && CanInteract() && (machine.CurrentState == idle || machine.CurrentState == playingMusic))
         {
             partyPending = false;
             musicPending = false;
-            partiesThisWeek++;
-            // Salir de Idle libera la silla para Álvaro.
-            machine.ChangeState(party);
+            partiesStarted++;
+            machine.ChangeState(party); //We change the state to party
             return;
         }
-        // Espera a que termine el diálogo o el trayecto hasta el asiento.
         if (musicPending && machine.CurrentState == idle && CanInteract())
         {
             musicPending = false;
-            if (musicClip) machine.PauseFor(playingMusic);
+            if (musicClip)
+            {
+                machine.PauseFor(playingMusic);
+            }
         }
     }
 
     protected override void OnHourChanged(int hour)
     {
-        if (hour == musicHour && machine.CurrentState != party) RequestMusic();
+        // Request music playback at the scheduled hour.
+        if (hour == musicHour && machine.CurrentState != party)
+        {
+            RequestMusic();
+        }
+
+        // Determine whether Vega will organize a party that evening
         if (hour >= 19 && hour < TimeManager.ClosingTime)
         {
             musicPending = false;
             PlanParty();
         }
 
+        // End all activities when the day finishes
         if (hour >= TimeManager.ClosingTime)
         {
             partyPending = false;
             musicPending = false;
-            // Cierra también el diálogo antes del fundido de fin de día.
+            // Exit the current state and close any active conversation
             machine.ChangeState(null);
             musicHour = Random.Range(14, 19);
         }
+
+        // Keep Vega sleeping until 11:00
         else if (hour < 11)
         {
             sleeping.StartInBed = true;
             ChangeTo(sleeping);
         }
+
+        // Wake Vega up and return her to the Idle state
         else if (machine.CurrentState == null || machine.CurrentState == sleeping)
         {
             ReturnToIdle();
         }
+
+        // Change seats every two hours if Vega has no pending activities
         else if (!partyPending && !musicPending && machine.CurrentState == idle && hour % 2 == 1)
         {
             // Si el otro sitio está libre, cambia de ambiente cada dos horas.

@@ -3,8 +3,10 @@ using UnityEngine.AI;
 using Sunbox.Avatars;
 
 [RequireComponent(typeof(NavMeshAgent))]
+// Base controller that defines the common behaviour of all roommates
 public abstract class RoommateController : MonoBehaviour, IInteractable
 {
+    // References to the player, furniture and game clock
     [SerializeField] protected Needs playerNeeds;
     [SerializeField] private Transform[] idleSeats;
     [SerializeField] private Transform tableSeat;
@@ -12,6 +14,8 @@ public abstract class RoommateController : MonoBehaviour, IInteractable
     [SerializeField] private Vector3 diningHipOffset = new Vector3(0f, 0.11f, 0.015f);
     [SerializeField] protected TimeManager clock;
     [SerializeField] private Bed assignedBed;
+
+    // Social points gained by the player during a conversation
     [SerializeField, Range(0, 100)] private int socialReward = 20;
 
     public abstract string DisplayName { get; }
@@ -19,6 +23,7 @@ public abstract class RoommateController : MonoBehaviour, IInteractable
     protected abstract (string question, string answer)[] CreateTopics();
     protected abstract void OnHourChanged(int hour);
 
+    // State machine and common roommate states
     protected readonly StateMachine machine = new StateMachine();
     protected SleepingState sleeping;
     protected IdleState idle;
@@ -33,6 +38,7 @@ public abstract class RoommateController : MonoBehaviour, IInteractable
 
     protected virtual void Awake()
     {
+        // Initialize the navigation component.
         agent = GetComponent<NavMeshAgent>();
         ResolveDiningChair();
         speaking = new SpeakingState(this, playerNeeds, socialReward, CreateTopics());
@@ -40,23 +46,37 @@ public abstract class RoommateController : MonoBehaviour, IInteractable
         idle = new IdleState(this);
     }
 
+    // Find the dining chair associated with the table seat
     private void ResolveDiningChair()
     {
         if (!tableSeat && idleSeats != null)
+        {
             tableSeat = System.Array.Find(idleSeats, seat => seat && seat.name == "TableSeat");
-        if (!tableSeat || diningChair || !tableSeat.parent) return;
+        }
+            
+        if (!tableSeat || diningChair || !tableSeat.parent)
+        {
+            return;
+        }
 
         float closest = 1f;
         foreach (Transform item in tableSeat.parent)
         {
-            if (!item.name.StartsWith("chairCushion")) continue;
+            if (!item.name.StartsWith("chairCushion"))
+            {
+                continue;
+            }
             float distance = Vector3.Distance(item.position, tableSeat.position);
-            if (distance >= closest) continue;
+            if (distance >= closest)
+            {
+                continue;
+            }
             diningChair = item;
             closest = distance;
         }
     }
 
+    // Calculate the correct hip position when sitting on the dining chair
     private Vector3 DiningHipPosition()
     {
         Vector3 cushion = diningChair.TransformPoint(new Vector3(1f, 2.4f, 1f));
@@ -71,62 +91,73 @@ public abstract class RoommateController : MonoBehaviour, IInteractable
             enabled = false;
             return;
         }
-        clock.HourChanged += OnHourChanged;
+        clock.HourChanged += OnHourChanged; // Subscribe to the clock event to update the roommate's daily routine
     }
 
     protected virtual void OnDisable()
     {
+        // Unsubscribe from the clock event when the roommate is disabled
         if (clock) clock.HourChanged -= OnHourChanged;
-        machine.ChangeState(null);
+        machine.ChangeState(null); // Exit the current state
         if (conversationTarget) conversationTarget.enabled = false;
     }
 
     protected void Start()
     {
+        // Obtain the Animator from the avatar customization component
         if (TryGetComponent<AvatarCustomization>(out var avatar))
         {
             animator = avatar.Animator;
-            if (animator) animator.applyRootMotion = false;
+            if (animator)
+            {
+                animator.applyRootMotion = false;
+            }
         }
     }
 
     protected virtual bool AllowsInteraction => machine.CurrentState == idle || IsComputerOccupied;
 
-    public bool CanInteract() => isActiveAndEnabled && !clock.IsChangingDay &&
-        conversationTarget && conversationTarget.enabled && AllowsInteraction;
-
+    public bool CanInteract() => isActiveAndEnabled && !clock.IsChangingDay && conversationTarget && conversationTarget.enabled && AllowsInteraction;
+    
+    //If the character can interact we display the text
     public virtual string GetInteractionText() => CanInteract() ? $"Pulsa E para hablar con {DisplayName}" : "";
 
     public virtual void Interact(Needs characterNeeds)
     {
+        // Temporarily pause the current state to start a conversation.
         if (CanInteract() && characterNeeds == playerNeeds)
             machine.PauseFor(speaking);
     }
 
-    public virtual void FinishSpeaking() => machine.Resume();
+    public virtual void FinishSpeaking() => machine.Resume(); //Resume to the previous state
 
     protected void ChangeTo(IState state)
     {
         if (machine.CurrentState != state) machine.ChangeState(state);
     }
 
-    public void ReturnToIdle() => machine.ChangeState(idle);
+    public void ReturnToIdle() => machine.ChangeState(idle); 
 
     protected virtual void Update()
     {
-        if (clock.IsChangingDay) return;
-        if (machine.CurrentState == null) OnHourChanged((int)clock.hour);
-        machine.Update();
+        if (clock.IsChangingDay)
+        {
+            return;
+        }
+        if (machine.CurrentState == null)
+        {
+            OnHourChanged((int)clock.hour);
+        }
+        machine.Update(); //Execute the current state
 
         if (animator == null || animator.runtimeAnimatorController == null)
         {
             return;
         }
 
+        // Update the animator parameters according to the movement direction
         Vector3 localVelocity = transform.InverseTransformDirection(agent.velocity);
-        Vector2 movement = agent.speed > 0f
-            ? Vector2.ClampMagnitude(new Vector2(localVelocity.x, localVelocity.z) / agent.speed, 1f)
-            : Vector2.zero;
+        Vector2 movement = agent.speed > 0f ? Vector2.ClampMagnitude(new Vector2(localVelocity.x, localVelocity.z) / agent.speed, 1f) : Vector2.zero;
 
         animator.SetFloat(MoveX, movement.x);
         animator.SetFloat(MoveY, movement.y);
@@ -136,14 +167,15 @@ public abstract class RoommateController : MonoBehaviour, IInteractable
 
     public bool PlaceAtBedside(Vector3 point)
     {
-        return agent.isOnNavMesh &&
-            NavMesh.SamplePosition(point, out var hit, 1.25f, agent.areaMask) &&
-            agent.Warp(hit.position);
+        return agent.isOnNavMesh && NavMesh.SamplePosition(point, out var hit, 1.25f, agent.areaMask) && agent.Warp(hit.position);
     }
 
     public void MoveToSeat(Transform seat)
     {
-        if (!seat) return;
+        if (!seat)
+        {
+            return;
+        }
         float offset = seat == idleSeats[0] ? 0.85f : -0.85f;
         Vector3 target = seat == tableSeat && diningChair ? DiningHipPosition() : seat.position;
         MoveTo(target + seat.forward * offset);

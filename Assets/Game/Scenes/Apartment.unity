@@ -12486,7 +12486,7 @@ PrefabInstance:
     - target: {fileID: 558158365799373876, guid: 42eb885b704d5364ebe109bc812b81da, type: 3}
       propertyPath: ClothingItemTop
       value: 
-      objectReference: {fileID: 11400000, guid: 8246b73db22e13046806923906bd0224, type: 2}
+      objectReference: {fileID: 11400000, guid: c6b69825f44689a4aba1f1313689c424, type: 2}
     - target: {fileID: 558158365799373876, guid: 42eb885b704d5364ebe109bc812b81da, type: 3}
       propertyPath: EyeMaterialIndex
       value: 2
@@ -12533,7 +12533,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 558158365799373876, guid: 42eb885b704d5364ebe109bc812b81da, type: 3}
       propertyPath: ClothingItemTopVariationIndex
-      value: 0
+      value: 2
       objectReference: {fileID: 0}
     - target: {fileID: 558158365799373876, guid: 42eb885b704d5364ebe109bc812b81da, type: 3}
       propertyPath: ClothingItemShoesVariationIndex
@@ -12613,9 +12613,6 @@ PrefabInstance:
     m_AddedComponents:
     - targetCorrespondingSourceObject: {fileID: 558158365799373879, guid: 42eb885b704d5364ebe109bc812b81da, type: 3}
       insertIndex: -1
-      addedObject: {fileID: 2147000123}
-    - targetCorrespondingSourceObject: {fileID: 558158365799373879, guid: 42eb885b704d5364ebe109bc812b81da, type: 3}
-      insertIndex: -1
       addedObject: {fileID: 2147000124}
     - targetCorrespondingSourceObject: {fileID: 558158365799373879, guid: 42eb885b704d5364ebe109bc812b81da, type: 3}
       insertIndex: -1
@@ -12631,21 +12628,6 @@ GameObject:
   m_CorrespondingSourceObject: {fileID: 558158365799373879, guid: 42eb885b704d5364ebe109bc812b81da, type: 3}
   m_PrefabInstance: {fileID: 2147000120}
   m_PrefabAsset: {fileID: 0}
---- !u!114 &2147000123
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 2147000122}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 507e53cb54e74e56b02f6c64bf6296d8, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::VegaAppearance
-  greenEyes: {fileID: 2800000, guid: 929ac201226759d46bd3fd3522455480, type: 3}
-  dressFabric: {fileID: 2800000, guid: 2a802483c00c57b41b5e11af59321875, type: 3}
-  dressMesh: {fileID: 8330488406106779890, guid: d5be096d361e2de4093622f5a2bb1533, type: 3}
 --- !u!195 &2147000124
 NavMeshAgent:
   m_ObjectHideFlags: 0

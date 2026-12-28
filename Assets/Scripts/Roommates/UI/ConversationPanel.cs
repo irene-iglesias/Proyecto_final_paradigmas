@@ -66,20 +66,23 @@ public class ConversationPanel
         footer.text = hint ?? "Elige una pregunta con 1, 2 o 3      ·      Esc para salir";
     }
 
+    // Read the player's selected conversation option using the keyboard
     public static int ReadChoice(Keyboard keys)
     {
         if (keys.digit1Key.wasPressedThisFrame) return 0;
         if (keys.digit2Key.wasPressedThisFrame) return 1;
         if (keys.digit3Key.wasPressedThisFrame) return 2;
-        return -1;
+        return -1; // Return -1 if no valid option has been selected
     }
 
+    // Display a message with instructions to close the conversation
     public void ShowMessage(string message, string hint = "Intro para terminar")
     {
         body.text = message;
         footer.text = hint;
     }
 
+    // Display the roommate's answer and the social points gaineds
     public void ShowAnswer(string answer, float gain)
     {
         body.text = answer;
@@ -87,6 +90,7 @@ public class ConversationPanel
         footer.text = $"<color=#85E6D0>{result}</color>      ·      Intro para terminar";
     }
 
+    // Create the progress interface for the player's participation in the party
     public void StartProgress(string title)
     {
         header.text = "<b><color=#FFA6DF>Fiesta de Vega</color></b>";
