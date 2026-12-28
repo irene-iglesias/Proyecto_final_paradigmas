@@ -6,6 +6,8 @@ using UnityEngine.UI;
 public class ConversationPanel
 {
     private readonly GameObject root;
+    private readonly TextMeshProUGUI header;
+    private RectTransform progressFill;
     private readonly TextMeshProUGUI body;
     private readonly TextMeshProUGUI footer;
 
@@ -33,7 +35,8 @@ public class ConversationPanel
         rect.anchorMax = new Vector2(0.86f, 0.365f);
         rect.offsetMin = rect.offsetMax = Vector2.zero;
 
-        Label(rect, 0.75f, 0.97f, 22).text = $"<b><color=#85E6D0>{speaker}</color></b>";
+        header = Label(rect, 0.75f, 0.97f, 22);
+        header.text = $"<b><color=#85E6D0>{speaker}</color></b>";
         body = Label(rect, 0.23f, 0.75f, 26);
         footer = Label(rect, 0.025f, 0.22f, 19);
         footer.color = new Color(0.8f, 0.85f, 0.95f);
@@ -82,6 +85,34 @@ public class ConversationPanel
         body.text = answer;
         string result = gain > 0 ? $"+{gain:0.##} Social" : "Social al máximo";
         footer.text = $"<color=#85E6D0>{result}</color>      ·      Intro para terminar";
+    }
+
+    public void StartProgress(string title)
+    {
+        header.text = "<b><color=#FFA6DF>Fiesta de Vega</color></b>";
+        body.text = title;
+        footer.text = "";
+        var track = new GameObject("Progreso", typeof(Image)).GetComponent<Image>();
+        track.color = new Color(0.22f, 0.22f, 0.34f);
+        var rect = track.rectTransform;
+        rect.SetParent(body.transform.parent, false);
+        rect.anchorMin = new Vector2(0.04f, 0.26f);
+        rect.anchorMax = new Vector2(0.96f, 0.30f);
+        rect.offsetMin = rect.offsetMax = Vector2.zero;
+
+        var fill = new GameObject("Tiempo", typeof(Image)).GetComponent<Image>();
+        fill.color = new Color(1f, 0.55f, 0.83f);
+        progressFill = fill.rectTransform;
+        progressFill.SetParent(rect, false);
+        progressFill.anchorMin = Vector2.zero;
+        progressFill.anchorMax = Vector2.up;
+        progressFill.offsetMin = progressFill.offsetMax = Vector2.zero;
+    }
+
+    public void UpdateProgress(float progress, string time)
+    {
+        progressFill.anchorMax = new Vector2(progress, 1f);
+        footer.text = time;
     }
 
     public void Close() => Object.Destroy(root);
