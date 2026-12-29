@@ -90,8 +90,12 @@ public class SpeakingState : IState
 
     public void Exit()
     {
-        // Advance to the next three topics, restarting when the end is reached.
-        first = (first + 3) % topics.Length;
+        // Advance to the next three topics, restarting when fewer than three are left.
+        first += 3;
+        if (first + 3 > topics.Length)
+        {
+            first = 0;
+        }
 
         // Close the conversation panel and disable conversation mode.
         panel.Close();
