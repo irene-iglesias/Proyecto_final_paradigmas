@@ -6,6 +6,7 @@ public class Needs : MonoBehaviour
 {
     [SerializeField] private TimeManager clock;
     public bool IsChangingDay => clock && clock.IsChangingDay;
+    public bool IsGameOver => clock && clock.IsGameOver;
 
     private void OnEnable()
     {
@@ -31,7 +32,10 @@ public class Needs : MonoBehaviour
     [Range(0, 100)] public double energy = 100f;
     [Range(0, 100)] public double hygiene = 100f;
     [Range(0, 100)] public double social = 100f;
-    [Range(0, 100)] public double study = 0f;
+    [Header("Estudio")]
+    [Range(0, StudyGoal)] public double study = 0f;
+    public const int StudyGoal = 140;
+    public bool IsPreparedForExam => study >= StudyGoal;
 
     [Header("Reducción por segundo")]
     public double hungerDecay = 0.5f;
@@ -48,7 +52,7 @@ public class Needs : MonoBehaviour
     // With this function we update the needs as time goes by 
     void Update()
     {
-        if (IsChangingDay) return;
+        if (IsChangingDay || IsGameOver || Time.timeScale == 0f) return;
         hunger = Math.Max(0, hunger - hungerDecay * decayMultiplier * Time.deltaTime);
         energy = Math.Max(0, energy - energyDecay * decayMultiplier * Time.deltaTime);
         hygiene = Math.Max(0, hygiene - hygieneDecay * decayMultiplier * Time.deltaTime);
@@ -85,7 +89,8 @@ public class Needs : MonoBehaviour
     // When the character wins a minigame the study bar goes up
     public void AddStudy(double amount)
     {
-        study = Math.Clamp(study + amount, 0, 100);
+        if (IsPreparedForExam || IsGameOver) return;
+        study = Math.Clamp(study + amount, 0, StudyGoal);
         OnNeedsChanged?.Invoke();
     }
 }

@@ -5578,9 +5578,10 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Computer
   minNeedsToStart: 60
   minNeedsToKeepStudying: 60
-  studyPerGame: 5
+  studyPerGame: 1
   studyLostPerGame: 1
   decayWhileStudying: 2
+  vega: {fileID: 2147000125}
 --- !u!1 &1014797426
 GameObject:
   m_ObjectHideFlags: 0
@@ -7653,6 +7654,7 @@ GameObject:
   m_Component:
   - component: {fileID: 1444370108}
   - component: {fileID: 1444370109}
+  - component: {fileID: 1444370110}
   m_Layer: 0
   m_Name: TimeManager
   m_TagString: Untagged
@@ -7689,9 +7691,22 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::TimeManager
   hour: 8
   day: 1
-  secondsPerGameHour: 30
+  secondsPerGameHour: 20
   sun: {fileID: 1408081693}
   clockText: {fileID: 210010999}
+--- !u!114 &1444370110
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1444370107}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3739e0dbfd4c45f6ba137f13cbd2e92a, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::WeekResult
+  playerNeeds: {fileID: 1954353725}
 --- !u!1001 &1459259012
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -10133,9 +10148,10 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Computer
   minNeedsToStart: 60
   minNeedsToKeepStudying: 60
-  studyPerGame: 5
+  studyPerGame: 1
   studyLostPerGame: 1
   decayWhileStudying: 2
+  vega: {fileID: 2147000125}
 --- !u!1 &1869967100 stripped
 GameObject:
   m_CorrespondingSourceObject: {fileID: 919132149155446097, guid: 7a464167ae776ec45b5a4e283974e299, type: 3}
@@ -41119,6 +41135,7 @@ MonoBehaviour:
   fridge: {fileID: 330036107}
   fridgeTarget: {fileID: 354207591}
   computerSeat: {fileID: 2147000105}
+  studyComputer: {fileID: 1868468466}
   apartmentExit: {fileID: 2147000111}
   studyInterval: {x: 30, y: 60}
   studyDuration: 10

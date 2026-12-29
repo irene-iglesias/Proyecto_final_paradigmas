@@ -17,7 +17,8 @@ public class PlayerController : MonoBehaviour
         interactions = GetComponent<InteractionController>();
         controller = GetComponent<CharacterController>();
         yaw = transform.eulerAngles.y; //start facing the direction the camera
-        LockCursor(true); //hide the cursor and lock it to the center of the screen
+        if (!interactions || !interactions.InputBlocked)
+            LockCursor(true);
     }
 
     void Update()

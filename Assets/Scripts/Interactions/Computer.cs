@@ -13,17 +13,21 @@ public class Computer : MonoBehaviour, IInteractable
     public double minNeedsToKeepStudying = 20f;
 
     //how much the study bar goes up with each minigame won, how much it goes down with each one lost and how fast the needs go down while studying
-    public double studyPerGame = 5f;
+    public double studyPerGame = 1f;
     public double studyLostPerGame = 1f;
     public double decayWhileStudying = 2f;
 
+    [SerializeField] private VegaController vega;
+
     private bool isStudying = false;
+    internal bool IsReservedByAlvaro { get; set; }
+    private bool IsVegaPlayingMusic => vega && vega.IsPlayingMusic;
+    private const string MusicBlockedMessage = "No puedes estudiar mientras suena la música de Vega.";
 
     //elements of the study screen
     private GameObject studyCanvas;
     private Transform screen;
     private TextMeshProUGUI titleText;
-    private TextMeshProUGUI mainText;
     private RectTransform timerFill;
 
     //InteractionController use it to know if you are studying
@@ -45,29 +49,21 @@ public class Computer : MonoBehaviour, IInteractable
 
     public string GetInteractionText()
     {
-        //while studying we don't show this text, the study screen is already open
-        if (isStudying)
-        {
-            return "";
-        }
-        else
-        {
-            return "Pulsa E para estudiar";
-        }
+        if (isStudying) return "";
+        if (IsReservedByAlvaro) return "Álvaro ha reservado este ordenador.";
+        if (IsVegaPlayingMusic) return MusicBlockedMessage;
+        return "Pulsa E para estudiar";
     }
 
     public bool CanInteract()
     {
-        if (isStudying)
-        {
-            return false;
-        }
-        return true;
+        return !isStudying && !IsReservedByAlvaro && !IsVegaPlayingMusic;
     }
 
     public void Interact(Needs characterNeeds)
     {
-        if (characterNeeds == null)
+        if (characterNeeds == null || characterNeeds.IsChangingDay ||
+            characterNeeds.IsPreparedForExam || !CanInteract())
             return;
 
         //you can only start studying if all the needs are high enough
@@ -80,32 +76,18 @@ public class Computer : MonoBehaviour, IInteractable
     //choose one of the minigames randomly
     Minigame CreateRandomGame()
     {
-        int number = Random.Range(0, 6);
-
-        if (number == 0)
+        return Random.Range(0, 9) switch
         {
-            return new ArrowsGame();
-        }
-        else if (number == 1)
-        {
-            return new OddColorGame();
-        }
-        else if (number == 2)
-        {
-            return new GreenZoneGame();
-        }
-        else if (number == 3)
-        {
-            return new CirclesGame();
-        }
-        else if (number == 4)
-        {
-            return new MemoryGame();
-        }
-        else
-        {
-            return new OddWordGame();
-        }
+            0 => new ArrowsGame(),
+            1 => new OddColorGame(),
+            2 => new GreenZoneGame(),
+            3 => new CirclesGame(),
+            4 => new MemoryGame(),
+            5 => new OddWordGame(),
+            6 => new MentalMathGame(),
+            7 => new NumberOrderGame(),
+            _ => new LetterCountGame()
+        };
     }
 
     //the character plays minigames until he leaves, the needs are too low or the study bar is full
@@ -119,7 +101,6 @@ public class Computer : MonoBehaviour, IInteractable
             CreateStudyUI();
         }
         studyCanvas.SetActive(true);
-        mainText.text = "";
 
         //block the movement and show the mouse to click the buttons
         PlayerController controller = characterNeeds.GetComponent<PlayerController>();
@@ -135,14 +116,14 @@ public class Computer : MonoBehaviour, IInteractable
 
         bool keepStudying = true;
 
-        while (keepStudying)
+        while (keepStudying && !IsVegaPlayingMusic && !characterNeeds.IsChangingDay && !characterNeeds.IsGameOver)
         {
             Minigame minigame = CreateRandomGame();
             minigame.StartGame(screen);
             double elapsed = 0f;
 
             //we wait until the minigame is won or lost
-            while (minigame.result == 0)
+            while (minigame.result == 0 && !IsVegaPlayingMusic && !characterNeeds.IsChangingDay && !characterNeeds.IsGameOver)
             {
                 elapsed += Time.deltaTime;
 
@@ -158,7 +139,9 @@ public class Computer : MonoBehaviour, IInteractable
                 {
                     minigame.EndGame();
                     titleText.text = "¡Tienes que ocuparte de tus necesidades!";
-                    yield return new WaitForSeconds(2f);
+                    float warningEndsAt = Time.time + 2f;
+                    yield return new WaitUntil(() => characterNeeds.IsChangingDay ||
+                        characterNeeds.IsGameOver || IsVegaPlayingMusic || Time.time >= warningEndsAt);
                     keepStudying = false;
                     break;
                 }
@@ -167,7 +150,7 @@ public class Computer : MonoBehaviour, IInteractable
                 titleText.text = minigame.title;
 
                 //if the time is over you lose the minigame
-                if (elapsed >= minigame.timeLimit)
+                if (minigame.result == 0 && elapsed >= minigame.timeLimit)
                 {
                     minigame.result = -1;
                 }
@@ -181,7 +164,7 @@ public class Computer : MonoBehaviour, IInteractable
             //we delete the elements of the minigame
             minigame.EndGame();
 
-            if (!keepStudying)
+            if (!keepStudying || IsVegaPlayingMusic || characterNeeds.IsGameOver || minigame.result == 0)
                 break;
 
             if (minigame.result == 1)
@@ -195,16 +178,11 @@ public class Computer : MonoBehaviour, IInteractable
                 titleText.text = "¡Fallado! -" + studyLostPerGame;
             }
 
-            yield return new WaitForSeconds(1f);
+            if (characterNeeds.IsPreparedForExam) break;
 
-            //when the study bar is full you win and the game stops
-            if (characterNeeds.study >= 100f)
-            {
-                titleText.text = "¡Has aprobado!";
-                mainText.text = "Has llegado al 100% de estudio";
-                Time.timeScale = 0f;
-                yield break;
-            }
+            float feedbackEndsAt = Time.time + 1f;
+            yield return new WaitUntil(() => characterNeeds.IsChangingDay ||
+                characterNeeds.IsGameOver || IsVegaPlayingMusic || Time.time >= feedbackEndsAt);
         }
 
         //the character stops studying: we hide the screen and he can move again
@@ -214,11 +192,19 @@ public class Computer : MonoBehaviour, IInteractable
         {
             controller.enabled = true;
         }
-        Cursor.lockState = CursorLockMode.Locked;
-        Cursor.visible = false;
+        if (Time.timeScale > 0f && !characterNeeds.IsGameOver)
+        {
+            Cursor.lockState = CursorLockMode.Locked;
+            Cursor.visible = false;
+        }
 
         characterNeeds.decayMultiplier = 1f;
         isStudying = false;
+
+        if (IsVegaPlayingMusic && characterNeeds.TryGetComponent<InteractionController>(out var interactions))
+        {
+            interactions.ShowTemporaryMessage(MusicBlockedMessage);
+        }
     }
 
     //create the computer screen, the texts and the timer bar
@@ -257,7 +243,6 @@ public class Computer : MonoBehaviour, IInteractable
 
         //texts
         titleText = CreateText("Title", screen, "", 36, new Vector2(0f, 160f));
-        mainText = CreateText("Main", screen, "", 40, new Vector2(0f, 40f));
         CreateText("Info", screen, "Escape para dejar de estudiar", 20, new Vector2(0f, -205f));
 
         //timer bar

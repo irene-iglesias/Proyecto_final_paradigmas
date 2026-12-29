@@ -123,7 +123,7 @@ public class Bed : MonoBehaviour, IInteractable
         double totalTime = timeToFill + extraSleepTime;
         double elapsed = 0f;
 
-        while (elapsed < totalTime && !tooNoisy && !characterNeeds.IsChangingDay)
+        while (elapsed < totalTime && !tooNoisy && !characterNeeds.IsChangingDay && !characterNeeds.IsGameOver)
         {
             elapsed += Time.deltaTime;
 

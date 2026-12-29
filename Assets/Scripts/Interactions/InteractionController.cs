@@ -7,7 +7,8 @@ using TMPro;
 public class InteractionController : MonoBehaviour
 {
     public bool InConversation { get; set; }
-    public bool InputBlocked => InConversation || (playerNeeds && playerNeeds.IsChangingDay);
+    public bool InputBlocked => InConversation || Time.timeScale == 0f ||
+        (playerNeeds && (playerNeeds.IsChangingDay || playerNeeds.IsGameOver));
     public Camera playerCamera;
     public Needs playerNeeds;
     public double interactionDistance = 3f;
@@ -87,7 +88,9 @@ public class InteractionController : MonoBehaviour
 
                     if (computer != null && !computer.IsStudying)
                     {
-                        ShowTemporaryMessage("Necesitas todas las barras por encima de " + computer.minNeedsToStart + " para estudiar");
+                        ShowTemporaryMessage(playerNeeds.IsPreparedForExam
+                            ? "Ya estás preparado para el examen."
+                            : "Necesitas todas las barras por encima de " + computer.minNeedsToStart + " para estudiar");
                     }
              
                 }

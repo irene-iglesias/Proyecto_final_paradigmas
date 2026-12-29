@@ -16,6 +16,7 @@ public class NeedsUI : MonoBehaviour
 
     void OnEnable()
     {
+        studySlider.maxValue = Needs.StudyGoal;
         if (playerNeeds != null)
             playerNeeds.OnNeedsChanged += UpdateUI;
     }

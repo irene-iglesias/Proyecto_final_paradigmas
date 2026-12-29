@@ -7,10 +7,11 @@ public class TimeManager : MonoBehaviour
     public const int Morning = 8;
     public const int LastHour = 22;
     public const int ClosingTime = 23;
+    public const int LastDay = 7;
 
     public double hour = Morning;
     public int day = 1;
-    public double secondsPerGameHour = 30.0;
+    public double secondsPerGameHour = 20.0;
     public Light sun;
     public TextMeshProUGUI clockText;
 
@@ -19,6 +20,7 @@ public class TimeManager : MonoBehaviour
     public event Action<int> OnNewDay;
     public event Action OnWeekFinished;
     public bool IsChangingDay { get; private set; }
+    public bool IsGameOver { get; private set; }
     public bool IsFastForwarding { get; set; }
 
     private int lastHour = -1;
@@ -42,6 +44,8 @@ public class TimeManager : MonoBehaviour
 
     void Update()
     {
+        if (IsGameOver || Time.timeScale == 0f) return;
+
         if (IsChangingDay)
         {
             UpdateTransition(Time.deltaTime);
@@ -56,7 +60,7 @@ public class TimeManager : MonoBehaviour
 
     public void AdvanceHours(double hours)
     {
-        if (IsChangingDay || hours < 0 || double.IsNaN(hours)) return;
+        if (IsGameOver || IsChangingDay || hours < 0 || double.IsNaN(hours)) return;
         // Ninguna acción puede consumir horas del día siguiente.
         hour = Math.Clamp(hour + hours, Morning, ClosingTime);
         if (hour >= ClosingTime)
@@ -85,8 +89,14 @@ public class TimeManager : MonoBehaviour
         elapsed += delta;
         if (!morningStarted && elapsed >= MorningAt)
         {
+            if (day >= LastDay)
+            {
+                EndGame();
+                OnWeekFinished?.Invoke();
+                return;
+            }
+
             morningStarted = true;
-            if (day == 7) OnWeekFinished?.Invoke();
             day++;
             hour = Morning;
             RefreshScene();
@@ -98,6 +108,12 @@ public class TimeManager : MonoBehaviour
         float opacity = Mathf.Min(elapsed / FadeDuration, 1f - (elapsed - FadeOutAt) / FadeDuration);
         overlay.SetOpacity(Mathf.Clamp01(opacity));
         if (elapsed >= FadeOutAt + FadeDuration) IsChangingDay = false;
+    }
+
+    internal void EndGame()
+    {
+        IsGameOver = true;
+        overlay?.SetOpacity(0);
     }
 
     private void RefreshScene()

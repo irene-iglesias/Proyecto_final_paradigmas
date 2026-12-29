@@ -5,6 +5,7 @@ public class AlvaroController : RoommateController
     [SerializeField] private Fridge fridge;
     [SerializeField] private Transform fridgeTarget;
     [SerializeField] private Transform computerSeat;
+    [SerializeField] private Computer studyComputer;
     [SerializeField] private Transform apartmentExit;
     [SerializeField] private Vector2 studyInterval = new Vector2(30f, 60f);
     [SerializeField, Min(1)] private float studyDuration = 10f;
@@ -26,7 +27,7 @@ public class AlvaroController : RoommateController
         base.Awake();
         university = new GoingOutsideState(this, apartmentExit);
         eating = new EatingState(this);
-        studying = new StudyingState(this);
+        studying = new StudyingState(this, studyComputer);
         schedule = new StudySchedule(studyInterval);
     }
 
@@ -92,6 +93,7 @@ public class AlvaroController : RoommateController
 
     private void StartStudying()
     {
+        if (!studyComputer || studyComputer.IsStudying) return;
         machine.ChangeState(studying);
     }
 
