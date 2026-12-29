@@ -239,6 +239,18 @@ public class VegaController : RoommateController
         ("¿De dónde has sacado esas zapatillas?", "Me las regaló mi hermana después de verme volver descalza de una boda. Desde entonces bailo hasta el cierre."),
         ("¿Qué plan tienes para el viernes?", "Cena en casa de Bea. Cada uno lleva algo de su pueblo. Yo llevo la tortilla de mi abuela, si me sale."),
         ("¿Por qué hay purpurina en el pasillo?", "Se me abrió el neceser. Ya he pasado la aspiradora dos veces, así que creo que ahora es parte del suelo."),
-        ("¿Qué haces cuando tienes un mal día?", "Llamo a mi padre y salgo a dar una vuelta. ¿Te apetece que demos una? Hoy te escucho yo.")
+        ("¿Qué haces cuando tienes un mal día?", "Llamo a mi padre y salgo a dar una vuelta. ¿Te apetece que demos una? Hoy te escucho yo."),
+        ("¿Me ayudas a repasar para el examen?", "Claro. Tú me explicas el tema y yo pongo cara de tribunal. Si te lías, hacemos pausa para merendar."),
+        ("¿Quién era el chico que salía del baño?", "Pensaba que era amigo tuyo. Bueno, ha dejado la toalla doblada, así que puede volver."),
+        ("¿Cuántas plantas tenemos ya?", "Cinco. Seis, si contamos la patata que ha echado brotes en la despensa. Se llama Rosalinda."),
+        ("¿Me prestas algo para salir?", "Coge lo que quieras del armario. Lo que está en la silla también vale, pero huélelo antes."),
+        ("¿Cómo llevas madrugar?", "Una vez vi amanecer. Volvía a casa, pero creo que cuenta."),
+        ("¿Qué le has dicho al vecino de abajo?", "Que sentía lo de la música. Le bajé bizcocho y ahora quiere saber cuándo es la próxima fiesta."),
+        ("¿Cuál ha sido tu peor cita?", "Uno que trajo a su madre. Lo raro es que con ella todavía me escribo. Hace unas lentejas espectaculares."),
+        ("¿Tienes un cargador?", "Tengo tres. Uno es mío, otro es de Bea y el tercero apareció después de una fiesta."),
+        ("¿Alguna vez te apetece quedarte en casa?", "Los domingos. Manta, peli mala y el móvil en otro cuarto. Si te apuntas, tú eliges la peli."),
+        ("¿Qué querías ser de pequeña?", "Conductora de autobús, por el micrófono. Ahora me conformo con el del karaoke."),
+        ("¿Te llevas bien con Álvaro?", "Mucho. Él me guarda cena y yo le saco de casa. Uno de los dos sale ganando y aún no sé quién."),
+        ("¿Me cuentas un secreto?", "La planta del salón es de plástico. Álvaro lleva meses regándola y ya no sé cómo decírselo.")
     };
 }
