@@ -26,7 +26,7 @@ public class ConversationPanel
 
         // Create the conversation panel background
         var card = new GameObject("Diálogo", typeof(Image)).GetComponent<Image>();
-        card.color = new Color(0.055f, 0.08f, 0.14f, 0.96f);
+        ApartmentUi.Round(card, ApartmentUi.Panel);
 
         // Set the panel as a child of the canvas and define its position and size
         var rect = card.rectTransform;
@@ -36,10 +36,11 @@ public class ConversationPanel
         rect.offsetMin = rect.offsetMax = Vector2.zero;
 
         header = Label(rect, 0.75f, 0.97f, 22);
-        header.text = $"<b><color=#85E6D0>{speaker}</color></b>";
+        ApartmentUi.StyleText(header, ApartmentUi.Mint, true);
+        header.text = speaker;
         body = Label(rect, 0.23f, 0.75f, 26);
         footer = Label(rect, 0.025f, 0.22f, 19);
-        footer.color = new Color(0.8f, 0.85f, 0.95f);
+        footer.color = ApartmentUi.Muted;
     }
 
     // Helper method to create and configure text elements
@@ -57,6 +58,7 @@ public class ConversationPanel
         label.enableAutoSizing = true;
         label.fontSizeMin = 12;
         label.fontSizeMax = size;
+        ApartmentUi.StyleText(label, ApartmentUi.Paper);
         return label;
     }
 

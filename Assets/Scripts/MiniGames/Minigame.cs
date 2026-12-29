@@ -13,7 +13,7 @@ public abstract class Minigame
     public double timeLimit = 4f;
 
     //colour of the normal buttons
-    protected Color buttonColor = new Color(0.25f, 0.55f, 0.95f, 1f);
+    protected Color buttonColor = ApartmentUi.Mint;
 
     //all the elements of the minigame are created inside this object, so we can delete them at the end
     protected GameObject root;
@@ -89,7 +89,7 @@ public abstract class Minigame
         text.text = content;
         text.fontSize = fontSize;
         text.alignment = TextAlignmentOptions.Center;
-        text.color = Color.white;
+        ApartmentUi.StyleText(text, ApartmentUi.Paper);
         text.rectTransform.sizeDelta = new Vector2(680f, 100f);
         text.rectTransform.anchoredPosition = position;
         return text;
@@ -103,11 +103,13 @@ public abstract class Minigame
 
         if (label != "")
         {
+            ApartmentUi.Round(image, color);
             GameObject textObject = new GameObject("ButtonText", typeof(RectTransform));
             textObject.transform.SetParent(image.transform, false);
             TextMeshProUGUI text = textObject.AddComponent<TextMeshProUGUI>();
             text.text = label;
             text.fontSize = 30;
+            ApartmentUi.StyleText(text, ApartmentUi.Ink, true);
             text.alignment = TextAlignmentOptions.Center;
             text.color = Color.white;
             text.rectTransform.anchorMin = Vector2.zero;

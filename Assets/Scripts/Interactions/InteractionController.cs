@@ -24,6 +24,7 @@ public class InteractionController : MonoBehaviour
     {
         if (interactionText != null)
         {
+            ApartmentUi.StyleText(interactionText, ApartmentUi.Paper, true);
             interactionText.text = ""; //We start without showing any message 
         }
             

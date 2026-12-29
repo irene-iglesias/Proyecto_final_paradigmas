@@ -230,28 +230,31 @@ public class Computer : MonoBehaviour, IInteractable
         studyCanvas.AddComponent<GraphicRaycaster>(); //it lets us click the buttons
 
         //dark screen behind the computer
-        Image dark = CreateImage("Dark", studyCanvas.transform, new Color(0f, 0f, 0f, 0.5f));
+        Image dark = CreateImage("Dark", studyCanvas.transform, new Color(0.05f, 0.09f, 0.09f, 0.74f));
         dark.rectTransform.anchorMin = Vector2.zero;
         dark.rectTransform.anchorMax = Vector2.one;
         dark.rectTransform.offsetMin = Vector2.zero;
         dark.rectTransform.offsetMax = Vector2.zero;
 
         //computer screen, the minigames are created inside it
-        Image screenImage = CreateImage("Screen", studyCanvas.transform, new Color(0.1f, 0.15f, 0.3f, 1f));
+        Image screenImage = CreateImage("Screen", studyCanvas.transform, ApartmentUi.Panel);
+        ApartmentUi.Round(screenImage, ApartmentUi.Panel);
         screenImage.rectTransform.sizeDelta = new Vector2(700f, 450f);
         screen = screenImage.transform;
 
         //texts
         titleText = CreateText("Title", screen, "", 36, new Vector2(0f, 160f));
-        CreateText("Info", screen, "Escape para dejar de estudiar", 20, new Vector2(0f, -205f));
+        ApartmentUi.StyleText(titleText, ApartmentUi.Paper, true);
+        var hint = CreateText("Info", screen, "<b>Esc</b>  Dejar de estudiar", 17, new Vector2(0f, -198f));
+        ApartmentUi.StyleText(hint, ApartmentUi.Muted);
 
         //timer bar
-        Image barBackground = CreateImage("TimerBar", screen, new Color(1f, 1f, 1f, 0.25f));
-        barBackground.rectTransform.sizeDelta = new Vector2(600f, 15f);
+        Image barBackground = CreateImage("TimerBar", screen, ApartmentUi.Ink);
+        barBackground.rectTransform.sizeDelta = new Vector2(600f, 8f);
         barBackground.rectTransform.anchoredPosition = new Vector2(0f, -170f);
 
         //the fill of the bar starts full and gets smaller from right to left
-        Image fill = CreateImage("Fill", barBackground.transform, new Color(0.4f, 0.9f, 0.4f, 1f));
+        Image fill = CreateImage("Fill", barBackground.transform, ApartmentUi.Mint);
         timerFill = fill.rectTransform;
         timerFill.anchorMin = Vector2.zero;
         timerFill.anchorMax = Vector2.one;

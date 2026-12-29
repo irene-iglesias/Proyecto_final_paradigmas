@@ -27,13 +27,14 @@ public class DayTransition
 
         background = new GameObject("Fondo", typeof(Image)).GetComponent<Image>();
         background.rectTransform.SetParent(root.transform, false);
-        background.color = new Color(0.035f, 0.05f, 0.10f);
+        background.color = ApartmentUi.Ink;
         label = new GameObject("Mensaje", typeof(TextMeshProUGUI)).GetComponent<TextMeshProUGUI>();
         label.rectTransform.SetParent(background.transform, false);
         Stretch(label.rectTransform, Vector2.zero, Vector2.one);
         label.alignment = TextAlignmentOptions.Center;
         label.enableAutoSizing = true;
         label.fontSizeMin = 12;
+        ApartmentUi.StyleText(label, ApartmentUi.Paper, true);
     }
 
     private static void Stretch(RectTransform rect, Vector2 min, Vector2 max)
@@ -75,16 +76,41 @@ public class DayTransition
 
     public void ShowIntroduction(Action play)
     {
-        ShowPanel(
-            "<color=#85E6D0>Piso compartido</color>\n" +
-            $"<size=54%>Consigue <b>{Needs.StudyGoal} puntos de estudio</b> en {TimeManager.LastDay} días para aprobar el examen.\n\n" +
+        ShowPanel("Piso compartido");
+        label.fontSizeMax = 66;
+        Stretch(label.rectTransform, new Vector2(0.1f, 0.76f), new Vector2(0.9f, 0.93f));
+
+        var card = new GameObject("Guía de la partida", typeof(Image)).GetComponent<Image>();
+        card.rectTransform.SetParent(background.transform, false);
+        Stretch(card.rectTransform, new Vector2(0.18f, 0.29f), new Vector2(0.82f, 0.75f));
+        ApartmentUi.Round(card, ApartmentUi.Panel);
+        card.raycastTarget = false;
+
+        AddGuideText(card.rectTransform, 0.72f, 0.96f, 29,
+            $"{Needs.StudyGoal} puntos de estudio en {TimeManager.LastDay} días", ApartmentUi.Gold, true);
+        AddGuideText(card.rectTransform, 0.26f, 0.72f, 22,
             "Estudia en un ordenador libre. Cada acierto suma 1 punto y cada fallo resta 1. " +
             "Álvaro puede ocupar un ordenador y la música de Vega interrumpe el estudio.\n\n" +
-            "Cuida tu hambre, energía, higiene y vida social. Si alguna de esas barras llega a cero, pierdes.\n\n" +
-            "<color=#FFD28C><b>WASD</b></color> para moverte · <color=#FFD28C><b>Ratón</b></color> para mirar\n" +
-            "<color=#FFD28C><b>E</b></color> para interactuar · <color=#FFD28C><b>Esc</b></color> para dejar de estudiar</size>");
-        Stretch(label.rectTransform, new Vector2(0.13f, 0.30f), new Vector2(0.87f, 0.89f));
-        AddButton("Jugar", 0f, play, 0.21f);
+            "Cuida tu hambre, energía, higiene y vida social. Si una barra llega a cero, pierdes.",
+            ApartmentUi.Paper);
+        AddGuideText(card.rectTransform, 0.04f, 0.25f, 18,
+            "<b>WASD</b> Moverte   ·   <b>Ratón</b> Mirar\n<b>E</b> Interactuar   ·   <b>Esc</b> Dejar de estudiar",
+            ApartmentUi.Muted);
+        AddButton("Jugar", 0f, play, 0.18f);
+    }
+
+    private static void AddGuideText(RectTransform parent, float bottom, float top, int size,
+        string content, Color color, bool heading = false)
+    {
+        var text = new GameObject("Texto de la guía", typeof(TextMeshProUGUI)).GetComponent<TextMeshProUGUI>();
+        text.rectTransform.SetParent(parent, false);
+        Stretch(text.rectTransform, new Vector2(0.06f, bottom), new Vector2(0.94f, top));
+        text.text = content;
+        text.alignment = TextAlignmentOptions.Center;
+        text.enableAutoSizing = true;
+        text.fontSizeMin = 11;
+        text.fontSizeMax = size;
+        ApartmentUi.StyleText(text, color, heading);
     }
 
     public void ShowResult(bool passed, double study, string depletedNeed, Action restart)
@@ -129,7 +155,7 @@ public class DayTransition
         image.rectTransform.anchorMin = image.rectTransform.anchorMax = new Vector2(0.5f, height);
         image.rectTransform.anchoredPosition = new Vector2(offset, 0f);
         image.rectTransform.sizeDelta = new Vector2(260, 56);
-        image.color = new Color(0.52f, 0.9f, 0.82f);
+        ApartmentUi.Round(image, ApartmentUi.Mint);
 
         var button = image.GetComponent<Button>();
         button.targetGraphic = image;
@@ -141,7 +167,7 @@ public class DayTransition
         buttonLabel.raycastTarget = false;
         buttonLabel.alignment = TextAlignmentOptions.Center;
         buttonLabel.fontSize = 25;
-        buttonLabel.color = background.color;
+        ApartmentUi.StyleText(buttonLabel, ApartmentUi.Ink, true);
         buttonLabel.text = text;
     }
 

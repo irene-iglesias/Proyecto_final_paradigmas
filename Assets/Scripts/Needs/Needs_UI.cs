@@ -1,4 +1,5 @@
 
+using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -23,7 +24,23 @@ public class NeedsUI : MonoBehaviour
 
     void Start()
     {
+        StyleBar(hungerSlider, "Hambre", new Color32(239, 167, 146, 255));
+        StyleBar(energySlider, "Energía", ApartmentUi.Gold);
+        StyleBar(hygieneSlider, "Higiene", new Color32(160, 197, 226, 255));
+        StyleBar(socialSlider, "Social", new Color32(215, 177, 224, 255));
+        StyleBar(studySlider, "Estudio", ApartmentUi.Mint);
         UpdateUI();
+    }
+
+    private static void StyleBar(Slider slider, string name, Color accent)
+    {
+        if (slider.fillRect && slider.fillRect.TryGetComponent<Image>(out var fill))
+            fill.color = accent;
+
+        var label = slider.GetComponentInChildren<TextMeshProUGUI>();
+        if (!label) return;
+        label.text = name;
+        ApartmentUi.StyleText(label, ApartmentUi.Paper, true);
     }
 
     void OnDisable()

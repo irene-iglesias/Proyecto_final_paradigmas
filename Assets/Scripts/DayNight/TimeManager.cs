@@ -35,6 +35,7 @@ public class TimeManager : MonoBehaviour
     void Start()
     {
         overlay = new DayTransition(transform);
+        if (clockText) ApartmentUi.StyleText(clockText, ApartmentUi.Paper, true);
         hour = Math.Clamp(hour, Morning, ClosingTime);
         currentState = hour < 18 ? new DayState() : new NightState();
         currentState.OnStateEnter(this);
