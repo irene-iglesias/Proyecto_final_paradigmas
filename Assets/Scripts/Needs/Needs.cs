@@ -46,6 +46,13 @@ public class Needs : MonoBehaviour
     // It multiplies how fast the needs go down (it is 2 while studying)
     public double decayMultiplier = 1f;
 
+    [Header("Habitación sucia")]
+    // While the room is dirty the hygiene goes down faster and cannot be restored above the limit
+    public double dirtyHygieneMultiplier = 2f;
+    [Range(0, 100)] public double dirtyHygieneLimit = 50f;
+    public bool IsRoomDirty { get; set; }
+    public double MaxHygiene => IsRoomDirty ? dirtyHygieneLimit : 100f;
+
     // It serves to indicate that needs have changed 
     public event Action OnNeedsChanged;
 
@@ -55,7 +62,8 @@ public class Needs : MonoBehaviour
         if (IsChangingDay || IsGameOver || Time.timeScale == 0f) return;
         hunger = Math.Max(0, hunger - hungerDecay * decayMultiplier * Time.deltaTime);
         energy = Math.Max(0, energy - energyDecay * decayMultiplier * Time.deltaTime);
-        hygiene = Math.Max(0, hygiene - hygieneDecay * decayMultiplier * Time.deltaTime);
+        double dirtMultiplier = IsRoomDirty ? dirtyHygieneMultiplier : 1f;
+        hygiene = Math.Max(0, hygiene - hygieneDecay * decayMultiplier * dirtMultiplier * Time.deltaTime);
         social = Math.Max(0, social - socialDecay * decayMultiplier * Time.deltaTime);
 
         OnNeedsChanged?.Invoke();
@@ -76,7 +84,8 @@ public class Needs : MonoBehaviour
 
     public void RestoreHygiene(double amount)
     {
-        hygiene = Math.Clamp(hygiene + amount, 0, 100);
+        // If the hygiene was already above the limit it doesn't go down, it just can't go up
+        hygiene = Math.Clamp(hygiene + amount, 0, Math.Max(hygiene, MaxHygiene));
         OnNeedsChanged?.Invoke();
     }
 
