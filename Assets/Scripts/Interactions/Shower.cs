@@ -75,8 +75,8 @@ public class Shower : MonoBehaviour, IInteractable
             controller.enabled = false;
         }
 
-        //hygiene that we have to recover per second to reach 100 at the end of the shower
-        double hygienePerSecond = (100f - characterNeeds.hygiene) / showerTime;
+        //hygiene that we have to recover per second to reach the maximum at the end of the shower (it is lower if the room is dirty)
+        double hygienePerSecond = System.Math.Max(0, characterNeeds.MaxHygiene - characterNeeds.hygiene) / showerTime;
         double elapsed = 0f;
 
         while (elapsed < showerTime && !characterNeeds.IsChangingDay)
@@ -96,7 +96,7 @@ public class Shower : MonoBehaviour, IInteractable
             yield return null; //wait until the next frame
         }
 
-        //at the end the hygiene is completely full
+        //at the end the hygiene is completely full, unless the room is dirty
         if (elapsed >= showerTime) characterNeeds.RestoreHygiene(100f);
 
         //the character finishes: we hide the screen and he can move again
@@ -108,6 +108,11 @@ public class Shower : MonoBehaviour, IInteractable
         }
 
         isShowering = false;
+
+        if (characterNeeds.IsRoomDirty && characterNeeds.TryGetComponent<InteractionController>(out var interactions))
+        {
+            interactions.ShowTemporaryMessage("Con la habitación sucia, la ducha no basta: recógela");
+        }
     }
 
     //create the white screen, the text and the progress bar
