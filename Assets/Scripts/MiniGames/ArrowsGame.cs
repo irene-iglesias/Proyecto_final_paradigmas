@@ -32,7 +32,9 @@ public class ArrowsGame : Minigame
     public override void UpdateGame()
     {
         if (result != 0 || Keyboard.current == null)
+        {
             return;
+        }
 
         //if you press the correct arrow we go to the next one, if you press another key you lose
         if (Keyboard.current[arrowKeys[sequence[pressed]]].wasPressedThisFrame)
