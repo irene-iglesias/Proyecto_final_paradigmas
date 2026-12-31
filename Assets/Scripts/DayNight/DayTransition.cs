@@ -5,9 +5,9 @@ using UnityEngine.UI;
 
 public class DayTransition
 {
-    private readonly CanvasGroup group;
-    private readonly Image background;
-    private readonly TextMeshProUGUI label;
+    private CanvasGroup group;
+    private Image background;
+    private TextMeshProUGUI label;
     private float warningLeft;
 
     public DayTransition(Transform owner)

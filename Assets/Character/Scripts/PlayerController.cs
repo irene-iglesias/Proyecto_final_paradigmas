@@ -18,19 +18,32 @@ public class PlayerController : MonoBehaviour
         controller = GetComponent<CharacterController>();
         yaw = transform.eulerAngles.y; //start facing the direction the camera
         if (!interactions || !interactions.InputBlocked)
+        {
             LockCursor(true);
+        }
+            
     }
 
     void Update()
     {
-        if (interactions && interactions.InputBlocked) return;
+        if (interactions && interactions.InputBlocked)
+        {
+            return;
+        }
         var keyboard = Keyboard.current;
         var mouse = Mouse.current;
-        if (keyboard == null || mouse == null) return; //if there is no keyboard or mouse, do nothing
-
-
-        if (keyboard.escapeKey.wasPressedThisFrame) LockCursor(false); // Esc releases the mouse
-        if (mouse.leftButton.wasPressedThisFrame) LockCursor(true); //clicking locks it again
+        if (keyboard == null || mouse == null) //if there is no keyboard or mouse, do nothing
+        {
+            return;
+        }
+        if (keyboard.escapeKey.wasPressedThisFrame) // Esc releases the mouse 
+        {
+            LockCursor(false);
+        }
+        if (mouse.leftButton.wasPressedThisFrame) //clicking locks it again
+        {
+            LockCursor(true);
+        }
 
         Vector2 look = mouse.delta.ReadValue() * mouseSensitivity;
         yaw += look.x; //moving the mouse sideways turns left/right
@@ -39,10 +52,22 @@ public class PlayerController : MonoBehaviour
 
         //MOVE
         Vector2 input = Vector2.zero;
-        if (keyboard.wKey.isPressed) input.y += 1;
-        if (keyboard.sKey.isPressed) input.y -= 1;
-        if (keyboard.dKey.isPressed) input.x += 1;
-        if (keyboard.aKey.isPressed) input.x -= 1;
+        if (keyboard.wKey.isPressed)
+        {
+            input.y += 1;
+        }
+        if (keyboard.sKey.isPressed)
+        {
+            input.y -= 1;
+        }
+        if (keyboard.dKey.isPressed)
+        {
+            input.x += 1;
+        }
+        if (keyboard.aKey.isPressed)
+        {
+            input.x -= 1;
+        }
 
         Vector3 forward = transform.forward; //camera forward direction flattened onto the ground
         forward.y = 0f;

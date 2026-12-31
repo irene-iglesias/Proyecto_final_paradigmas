@@ -26,6 +26,7 @@ public class CirclesGame : Minigame
         MoveCircle();
     }
 
+    //count the click and check if it was the last circle
     void ClickCircle()
     {
         clicked++;

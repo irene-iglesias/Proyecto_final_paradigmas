@@ -1,27 +1,30 @@
-
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
+//shows the needs and the study points in the bars of the screen
 public class NeedsUI : MonoBehaviour
 {
-    // We define the values of the sliders 
     public Needs playerNeeds;
 
+    //we define the slider of each need
     public Slider hungerSlider;
     public Slider energySlider;
     public Slider hygieneSlider;
     public Slider socialSlider;
     public Slider studySlider;
 
-
+    //start listening to the changes of the needs
     void OnEnable()
     {
         studySlider.maxValue = Needs.StudyGoal;
         if (playerNeeds != null)
+        {
             playerNeeds.OnNeedsChanged += UpdateUI;
+        }
     }
 
+    //give each bar its name and its colour
     void Start()
     {
         StyleBar(hungerSlider, "Hunger", new Color32(239, 167, 146, 255));
@@ -32,27 +35,41 @@ public class NeedsUI : MonoBehaviour
         UpdateUI();
     }
 
+    //change the colour and the text of one bar
     private static void StyleBar(Slider slider, string name, Color accent)
     {
-        if (slider.fillRect && slider.fillRect.TryGetComponent<Image>(out var fill))
+        //colour of the part that is filled
+        if (slider.fillRect && slider.fillRect.TryGetComponent<Image>(out Image fill))
+        {
             fill.color = accent;
+        }
 
-        var label = slider.GetComponentInChildren<TextMeshProUGUI>();
-        if (!label) return;
+        //name of the bar
+        TextMeshProUGUI label = slider.GetComponentInChildren<TextMeshProUGUI>();
+        if (!label)
+        {
+            return;
+        }
         label.text = name;
         ApartmentUi.StyleText(label, ApartmentUi.Paper, true);
     }
 
+    //stop listening to the changes of the needs
     void OnDisable()
     {
         if (playerNeeds != null)
+        {
             playerNeeds.OnNeedsChanged -= UpdateUI;
+        }
     }
 
-
+    //put the current value of each need in its bar
     void UpdateUI()
     {
-        if (playerNeeds == null) return;
+        if (playerNeeds == null)
+        {
+            return;
+        }
 
         hungerSlider.value = (float)playerNeeds.hunger;
         energySlider.value = (float)playerNeeds.energy;
