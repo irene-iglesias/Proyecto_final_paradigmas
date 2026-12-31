@@ -24,11 +24,11 @@ public class NeedsUI : MonoBehaviour
 
     void Start()
     {
-        StyleBar(hungerSlider, "Hambre", new Color32(239, 167, 146, 255));
-        StyleBar(energySlider, "Energía", ApartmentUi.Gold);
-        StyleBar(hygieneSlider, "Higiene", new Color32(160, 197, 226, 255));
+        StyleBar(hungerSlider, "Hunger", new Color32(239, 167, 146, 255));
+        StyleBar(energySlider, "Energy", ApartmentUi.Gold);
+        StyleBar(hygieneSlider, "Hygiene", new Color32(160, 197, 226, 255));
         StyleBar(socialSlider, "Social", new Color32(215, 177, 224, 255));
-        StyleBar(studySlider, "Estudio", ApartmentUi.Mint);
+        StyleBar(studySlider, "Study", ApartmentUi.Mint);
         UpdateUI();
     }
 

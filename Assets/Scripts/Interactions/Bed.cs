@@ -184,7 +184,7 @@ public class Bed : MonoBehaviour, IInteractable
         text.text = "Durmiendo...";
         text.fontSize = 48;
         text.alignment = TextAlignmentOptions.Center;
-        text.color = Color.white;
+        ApartmentUi.StyleText(text, ApartmentUi.Paper);
         text.rectTransform.sizeDelta = new Vector2(600f, 100f);
         text.rectTransform.anchoredPosition = new Vector2(0f, 40f);
 

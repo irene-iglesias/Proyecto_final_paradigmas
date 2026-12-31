@@ -89,7 +89,7 @@ public class DayTransition
         AddGuideText(card.rectTransform, 0.72f, 0.96f, 29,
             $"{Needs.StudyGoal} puntos de estudio en {TimeManager.LastDay} días", ApartmentUi.Gold, true);
         AddGuideText(card.rectTransform, 0.26f, 0.72f, 22,
-            "Estudia en un ordenador libre. Cada acierto suma 1 punto y cada fallo resta 1. " +
+            "Estudia en un ordenador libre. Cada acierto suma 1 o 2 puntos (50 % cada uno). Cada fallo resta 1. " +
             "Álvaro puede ocupar un ordenador y la música de Vega interrumpe el estudio.\n\n" +
             "Cuida tu hambre, energía, higiene y vida social. Si una barra llega a cero, pierdes.",
             ApartmentUi.Paper);

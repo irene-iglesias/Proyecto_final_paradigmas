@@ -13,29 +13,44 @@ internal static class ApartmentUi
     public static readonly Color Gold = new Color32(246, 202, 141, 255);
 
     private static Sprite roundedSprite;
-    private static TMP_FontAsset headingFont;
-    private static bool loadedHeading;
+    private static TMP_FontAsset uiFont;
 
     public static void StyleText(TMP_Text text, Color color, bool heading = false)
     {
         text.color = color;
         text.raycastTarget = false;
-        if (!heading) return;
+        text.enableVertexGradient = false;
 
-        if (!loadedHeading)
+        // With domain reload disabled, the previous play session's font may be destroyed.
+        if (!uiFont)
         {
-            loadedHeading = true;
             var sourceFont = Resources.Load<Font>("font");
             if (sourceFont)
             {
-                headingFont = TMP_FontAsset.CreateFontAsset(sourceFont);
-                if (headingFont && TMP_Settings.defaultFontAsset)
-                    headingFont.fallbackFontAssetTable = new List<TMP_FontAsset> { TMP_Settings.defaultFontAsset };
+                uiFont = TMP_FontAsset.CreateFontAsset(sourceFont);
+                if (uiFont && TMP_Settings.defaultFontAsset)
+                    uiFont.fallbackFontAssetTable = new List<TMP_FontAsset> { TMP_Settings.defaultFontAsset };
             }
         }
 
-        if (headingFont) text.font = headingFont;
-        text.fontStyle |= FontStyles.Bold;
+        if (uiFont) text.font = uiFont;
+        if (heading) text.fontStyle |= FontStyles.Bold;
+    }
+
+    public static Image HudPanel(Transform parent, string name, bool right, Vector2 size)
+    {
+        var existing = parent.Find(name);
+        var panel = existing ? existing.GetComponent<Image>() :
+            new GameObject(name, typeof(Image)).GetComponent<Image>();
+        var rect = panel.rectTransform;
+        rect.SetParent(parent, false);
+        rect.SetAsFirstSibling();
+        rect.anchorMin = rect.anchorMax = rect.pivot = new Vector2(right ? 1 : 0, 1);
+        rect.anchoredPosition = new Vector2(right ? -16 : 16, -16);
+        rect.sizeDelta = size;
+        Round(panel, new Color32(27, 38, 39, 228));
+        panel.raycastTarget = false;
+        return panel;
     }
 
     public static void Round(Image image, Color color)

@@ -176,7 +176,8 @@ public abstract class RoommateController : MonoBehaviour, IInteractable
         {
             return;
         }
-        float offset = seat == idleSeats[0] ? 0.85f : -0.85f;
+        // Keep the walking target in front of the deep sofa cushion.
+        float offset = seat == idleSeats[0] ? 1.8f : -0.85f;
         Vector3 target = seat == tableSeat && diningChair ? DiningHipPosition() : seat.position;
         MoveTo(target + seat.forward * offset);
     }
@@ -242,12 +243,14 @@ public abstract class RoommateController : MonoBehaviour, IInteractable
         }
         if (!currentSeat) return;
         Transform hips = animator.GetBoneTransform(HumanBodyBones.Hips);
-        if (currentSeat == tableSeat && diningChair)
+        bool atDiningChair = currentSeat == tableSeat && diningChair;
+        if (atDiningChair || currentSeat == idleSeats[0])
         {
             // El pivote de Hips puede estar desplazado respecto al apoyo real.
             Vector3 left = animator.GetBoneTransform(HumanBodyBones.LeftUpperLeg).position;
             Vector3 right = animator.GetBoneTransform(HumanBodyBones.RightUpperLeg).position;
-            hips.position += DiningHipPosition() - (left + right) * 0.5f;
+            Vector3 support = atDiningChair ? DiningHipPosition() : currentSeat.position;
+            hips.position += support - (left + right) * 0.5f;
         }
         else
         {

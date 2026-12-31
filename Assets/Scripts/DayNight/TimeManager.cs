@@ -35,7 +35,19 @@ public class TimeManager : MonoBehaviour
     void Start()
     {
         overlay = new DayTransition(transform);
-        if (clockText) ApartmentUi.StyleText(clockText, ApartmentUi.Paper, true);
+        if (clockText)
+        {
+            var parent = clockText.transform.parent;
+            var panel = ApartmentUi.HudPanel(parent, "ClockPanel", true, new Vector2(136, 88));
+            var rect = clockText.rectTransform;
+            rect.SetParent(panel.transform, false);
+            rect.anchorMin = Vector2.zero;
+            rect.anchorMax = Vector2.one;
+            rect.offsetMin = rect.offsetMax = Vector2.zero;
+            clockText.alignment = TextAlignmentOptions.Center;
+            clockText.fontSize = 28;
+            ApartmentUi.StyleText(clockText, ApartmentUi.Paper, true);
+        }
         hour = Math.Clamp(hour, Morning, ClosingTime);
         currentState = hour < 18 ? new DayState() : new NightState();
         currentState.OnStateEnter(this);
@@ -135,6 +147,6 @@ public class TimeManager : MonoBehaviour
         }
 
         if (clockText != null)
-            clockText.text = $"Día {day}\n{(int)hour:00}:{(int)((hour - (int)hour) * 60):00}";
+            clockText.text = $"<size=70%><color=#F6CA8D>Día {day}</color></size>\n{(int)hour:00}:{(int)((hour - (int)hour) * 60):00}";
     }
 }

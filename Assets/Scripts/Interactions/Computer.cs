@@ -169,8 +169,9 @@ public class Computer : MonoBehaviour, IInteractable
 
             if (minigame.result == 1)
             {
-                characterNeeds.AddStudy(studyPerGame);
-                titleText.text = "¡Bien! +" + studyPerGame;
+                double reward = studyPerGame * Random.Range(1, 3);
+                characterNeeds.AddStudy(reward);
+                titleText.text = "¡Bien! +" + reward;
             }
             else
             {
@@ -283,7 +284,7 @@ public class Computer : MonoBehaviour, IInteractable
         text.text = content;
         text.fontSize = (float)size;
         text.alignment = TextAlignmentOptions.Center;
-        text.color = Color.white;
+        ApartmentUi.StyleText(text, ApartmentUi.Paper);
         text.rectTransform.sizeDelta = new Vector2(680f, 100f);
         text.rectTransform.anchoredPosition = position;
         return text;
