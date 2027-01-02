@@ -7,8 +7,7 @@ using TMPro;
 public class InteractionController : MonoBehaviour
 {
     public bool InConversation { get; set; }
-    public bool InputBlocked => InConversation || Time.timeScale == 0f ||
-        (playerNeeds && (playerNeeds.IsChangingDay || playerNeeds.IsGameOver));
+    public bool InputBlocked => InConversation || Time.timeScale == 0f ||(playerNeeds && (playerNeeds.IsChangingDay || playerNeeds.IsGameOver));
     public Camera playerCamera;
     public Needs playerNeeds;
     public double interactionDistance = 3f;
@@ -34,11 +33,17 @@ public class InteractionController : MonoBehaviour
     {
         if (InputBlocked)
         {
-            if (interactionText) interactionText.text = "";
+            if (interactionText)
+            {
+                interactionText.text = "";
+            }
             return;
         }
         if (Time.time < messageEndTime)
+        {
             return;
+        }
+            
         // If we are showing a message we stop 
         if (showingTemporaryMessage)
         {
@@ -63,7 +68,10 @@ public class InteractionController : MonoBehaviour
             if (interactable != null)
             {
                 if (interactionText != null)
+                {
                     interactionText.text = interactable.GetInteractionText();
+                }
+                    
 
                 if (Keyboard.current != null &&Keyboard.current.eKey.wasPressedThisFrame &&
                     interactable.CanInteract())
@@ -89,9 +97,7 @@ public class InteractionController : MonoBehaviour
 
                     if (computer != null && !computer.IsStudying)
                     {
-                        ShowTemporaryMessage(playerNeeds.IsPreparedForExam
-                            ? "Ya estás preparado para el examen."
-                            : "Necesitas todas las barras por encima de " + computer.minNeedsToStart + " para estudiar");
+                        ShowTemporaryMessage(playerNeeds.IsPreparedForExam ? "Ya estás preparado para el examen.": "Necesitas todas las barras por encima de " + computer.minNeedsToStart + " para estudiar");
                     }
              
                 }
@@ -101,11 +107,14 @@ public class InteractionController : MonoBehaviour
 
     public void ShowTemporaryMessage(string message)
     {
+        // Stop the previous timer so it cannot clear the new message too early.
         if (messageCoroutine != null)
+        {
             StopCoroutine(messageCoroutine);
+        }
+            
 
-        messageCoroutine =
-            StartCoroutine(DisplayMessage(message));
+        messageCoroutine = StartCoroutine(DisplayMessage(message));
     }
 
     IEnumerator DisplayMessage(string message)
@@ -113,7 +122,10 @@ public class InteractionController : MonoBehaviour
         showingTemporaryMessage = true;
 
         if (interactionText != null)
+        {
             interactionText.text = message;
+        }
+            
 
         yield return new WaitForSeconds(2f);
 

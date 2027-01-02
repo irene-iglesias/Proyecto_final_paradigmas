@@ -74,6 +74,7 @@ public class AlvaroController : RoommateController
     protected override void OnEnable()
     {
         base.OnEnable();
+        // The base controller can disable itself if shared references are missing.
         if (!enabled)
         {
             return;
@@ -122,12 +123,14 @@ public class AlvaroController : RoommateController
     public override void FinishSpeaking()
     {
         base.FinishSpeaking();
+        // Resume the previous state before checking for hunger changes missed during the conversation.
         CheckHunger();
     }
 
     protected override void Update()
     {
         base.Update();
+        // Only idle time counts towards the next study request.
         if (!clock.IsChangingDay && machine.CurrentState == idle)
         {
             schedule.Tick(Time.deltaTime);
@@ -204,6 +207,7 @@ public class AlvaroController : RoommateController
 
     private void StartStudying()
     {
+        // Skip this study session if the player is already using the computer.
         if (!studyComputer || studyComputer.IsStudying)
         {
             return;

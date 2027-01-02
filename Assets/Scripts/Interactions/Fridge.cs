@@ -15,6 +15,7 @@ public class Fridge : MonoBehaviour, IInteractable
         Restock();
     }
 
+    // Restock when a new day starts, even if nobody opens the fridge.
     private void OnEnable()
     {
         if (clock) clock.OnNewDay += RestockForNewDay;
@@ -36,6 +37,7 @@ public class Fridge : MonoBehaviour, IInteractable
         return true;
     }
 
+    // The player and Álvaro share the same daily supply of food.
     public bool TakeFood()
     {
         if (!HasFood())

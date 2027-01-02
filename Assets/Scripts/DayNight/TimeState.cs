@@ -1,6 +1,7 @@
 using UnityEngine;
 
 
+// Each state controls the lighting and decides when to switch to the other state.
 public abstract class TimeState
 {
     public abstract TimeState ManageTime(double hour);

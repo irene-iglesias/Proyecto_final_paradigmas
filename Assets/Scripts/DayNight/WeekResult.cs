@@ -35,6 +35,7 @@ public class WeekResult : MonoBehaviour
         if (clock.IsGameOver) return;
 
         string depletedNeed = GetDepletedNeed();
+        // An empty need takes priority even if the player has reached the study goal.
         if (depletedNeed != null)
         {
             ShowResult(false, depletedNeed);
@@ -42,6 +43,7 @@ public class WeekResult : MonoBehaviour
         else if (playerNeeds.IsPreparedForExam && !offeredEarlyFinish &&
             !(clock.IsChangingDay && clock.day >= TimeManager.LastDay))
         {
+            // Offer an early finish only once, even if the player chooses to keep playing.
             offeredEarlyFinish = true;
             screen = new DayTransition(transform);
             screen.ShowStudyGoalReached(FinishWeek, ContinuePlaying);
@@ -88,6 +90,7 @@ public class WeekResult : MonoBehaviour
         Cursor.visible = false;
     }
 
+    // Restore time and audio before resuming play or reloading the scene.
     private void CloseScreen()
     {
         screen.Close();

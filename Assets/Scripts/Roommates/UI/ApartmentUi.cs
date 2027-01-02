@@ -5,6 +5,7 @@ using UnityEngine.UI;
 
 internal static class ApartmentUi
 {
+    // Shared palette for the HUD, menus and conversations.
     public static readonly Color Ink = new Color32(27, 38, 39, 255);
     public static readonly Color Panel = new Color32(38, 51, 51, 255);
     public static readonly Color Paper = new Color32(250, 243, 229, 255);
@@ -28,6 +29,7 @@ internal static class ApartmentUi
             if (sourceFont)
             {
                 uiFont = TMP_FontAsset.CreateFontAsset(sourceFont);
+                // Use the default font for characters missing from the custom font.
                 if (uiFont && TMP_Settings.defaultFontAsset)
                     uiFont.fallbackFontAssetTable = new List<TMP_FontAsset> { TMP_Settings.defaultFontAsset };
             }
@@ -39,6 +41,7 @@ internal static class ApartmentUi
 
     public static Image HudPanel(Transform parent, string name, bool right, Vector2 size)
     {
+        // Reuse the panel if it already exists in the scene.
         var existing = parent.Find(name);
         var panel = existing ? existing.GetComponent<Image>() :
             new GameObject(name, typeof(Image)).GetComponent<Image>();
@@ -55,6 +58,7 @@ internal static class ApartmentUi
 
     public static void Round(Image image, Color color)
     {
+        // Share one sprite across panels and stretch the center to keep the corners round.
         if (!roundedSprite) roundedSprite = CreateRoundedSprite();
         image.sprite = roundedSprite;
         image.type = Image.Type.Sliced;
@@ -74,6 +78,7 @@ internal static class ApartmentUi
             {
                 float edgeX = Mathf.Max(0f, Mathf.Abs(x + 0.5f - size / 2f) - (size / 2f - radius));
                 float edgeY = Mathf.Max(0f, Mathf.Abs(y + 0.5f - size / 2f) - (size / 2f - radius));
+                // Fade the outermost pixel along the curve to soften jagged edges.
                 float alpha = Mathf.Clamp01(radius + 0.5f - Mathf.Sqrt(edgeX * edgeX + edgeY * edgeY));
                 pixels[y * size + x] = new Color32(255, 255, 255, (byte)(alpha * 255));
             }
@@ -81,7 +86,6 @@ internal static class ApartmentUi
 
         texture.SetPixels32(pixels);
         texture.Apply(false, true);
-        return Sprite.Create(texture, new Rect(0f, 0f, size, size), new Vector2(0.5f, 0.5f),
-            100f, 0, SpriteMeshType.FullRect, new Vector4(radius, radius, radius, radius));
+        return Sprite.Create(texture, new Rect(0f, 0f, size, size), new Vector2(0.5f, 0.5f),100f, 0, SpriteMeshType.FullRect, new Vector4(radius, radius, radius, radius));
     }
 }

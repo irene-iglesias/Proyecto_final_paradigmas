@@ -22,18 +22,27 @@ public class PartyDance
 
     private void FindGuests()
     {
-        // Transform.Find también encuentra el grupo cuando está desactivado.
+        // The guest group is inactive until the party starts.
         Transform group = floor.Find("Invitados");
-        if (!group) return;
+        if (!group)
+        {
+            return;
+        }
 
         guests = group.gameObject;
         var avatars = guests.GetComponentsInChildren<AvatarCustomization>(true);
         dancers = new Animator[avatars.Length];
         for (int i = 0; i < avatars.Length; i++)
         {
-            if (!avatars[i].CurrentBase) continue;
+            if (!avatars[i].CurrentBase)
+            {
+                continue;
+            }
             dancers[i] = avatars[i].Animator;
-            if (!dancers[i]) continue;
+            if (!dancers[i])
+            {
+                continue;
+            }
             dancers[i].applyRootMotion = false;
             dancers[i].cullingMode = AnimatorCullingMode.AlwaysAnimate;
         }
@@ -62,9 +71,10 @@ public class PartyDance
 
     public void Animate(Animator animator, Transform dancer)
     {
-        // La pista de Vega va a 120 BPM. El reloj del audio se reinicia con el bucle.
+        // Use playback time so the dancers and lights stay in sync when the track loops.
         float beat = music.time * 2f * Mathf.PI;
         float bounce = 0.5f + 0.5f * Mathf.Cos(2f * beat);
+        // The lights swap colors more slowly than they pulse.
         float mix = 0.5f + 0.5f * Mathf.Sin(beat / 4f);
         left.color = Color.Lerp(pink, blue, mix);
         right.color = Color.Lerp(blue, pink, mix);
@@ -75,24 +85,25 @@ public class PartyDance
         for (int i = 0; i < dancers.Length; i++)
         {
             if (!dancers[i]) continue;
-            // Mismo baile con entradas distintas, sin duplicar la música ni las luces.
+            // Stagger the guests by a quarter cycle each.
             Dance(dancers[i], dancers[i].transform, beat + (i + 1) * Mathf.PI / 2f);
         }
     }
 
     private static void Dance(Animator animator, Transform dancer, float beat)
     {
-        if (!animator || !animator.isInitialized || !animator.isHuman) return;
+        if (!animator || !animator.isInitialized || !animator.isHuman)
+        {
+            return;
+        }
         float sway = Mathf.Sin(beat);
         float bounce = 0.5f + 0.5f * Mathf.Cos(2f * beat);
         var hips = animator.GetBoneTransform(HumanBodyBones.Hips);
         var spine = animator.GetBoneTransform(HumanBodyBones.Spine);
         Vector3 shift = dancer.right * (0.075f * sway) - Vector3.up * (0.035f + 0.045f * bounce);
         hips.position += shift;
-        spine.rotation = Quaternion.AngleAxis(12f * sway, Vector3.up)
-            * Quaternion.AngleAxis(7f * sway, dancer.forward) * spine.rotation;
+        spine.rotation = Quaternion.AngleAxis(12f * sway, Vector3.up) * Quaternion.AngleAxis(7f * sway, dancer.forward) * spine.rotation;
 
-        // Al cambiar el peso, levanta el pie contrario y alterna el brazo que sube.
         for (int side = -1; side <= 1; side += 2)
         {
             bool isLeft = side < 0;
@@ -101,6 +112,7 @@ public class PartyDance
             var knee = animator.GetBoneTransform(isLeft ? HumanBodyBones.LeftLowerLeg : HumanBodyBones.RightLowerLeg);
             var foot = animator.GetBoneTransform(isLeft ? HumanBodyBones.LeftFoot : HumanBodyBones.RightFoot);
             Vector3 step = dancer.TransformDirection(side * 0.035f, 0.055f * lift, 0.09f * lift);
+            // Cancel the hip movement so the supporting foot stays in place.
             BendKnee(thigh, knee, foot, foot.position - shift + step, dancer.forward);
 
             var arm = animator.GetBoneTransform(isLeft ? HumanBodyBones.LeftUpperArm : HumanBodyBones.RightUpperArm);
@@ -112,15 +124,16 @@ public class PartyDance
         }
     }
 
-    // Calcula la flexión necesaria para mantener el pie de apoyo en el suelo.
     private static void BendKnee(Transform thigh, Transform knee, Transform foot, Vector3 target, Vector3 forward)
     {
         Quaternion rotation = foot.rotation;
         Vector3 leg = target - thigh.position;
         float a = Vector3.Distance(thigh.position, knee.position);
         float b = Vector3.Distance(knee.position, foot.position);
+        // Use the law of cosines to locate the knee along the hip-to-foot line.
         float along = (a * a - b * b + leg.sqrMagnitude) / (2f * leg.magnitude);
         float bend = Mathf.Sqrt(Mathf.Max(0, a * a - along * along));
+        // Bend the knee towards the front of the dancer.
         Vector3 front = Vector3.ProjectOnPlane(forward, leg).normalized;
         Aim(thigh, knee, leg.normalized * along + front * bend);
         Aim(knee, foot, target - knee.position);

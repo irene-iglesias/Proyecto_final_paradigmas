@@ -65,6 +65,7 @@ public class TimeManager : MonoBehaviour
             return;
         }
 
+        // During fast-forward, the current activity advances the clock.
         if (!IsFastForwarding && secondsPerGameHour > 0)
             AdvanceHours(Time.deltaTime / secondsPerGameHour);
         overlay.UpdateWarning(Time.deltaTime);
@@ -74,7 +75,7 @@ public class TimeManager : MonoBehaviour
     public void AdvanceHours(double hours)
     {
         if (IsGameOver || IsChangingDay || hours < 0 || double.IsNaN(hours)) return;
-        // Ninguna acción puede consumir horas del día siguiente.
+        // An activity cannot use up time from the next day.
         hour = Math.Clamp(hour + hours, Morning, ClosingTime);
         if (hour >= ClosingTime)
         {
@@ -91,6 +92,7 @@ public class TimeManager : MonoBehaviour
 
     private void NotifyHour()
     {
+        // Notify subscribers only when the displayed hour changes.
         if (lastHour == (int)hour) return;
         lastHour = (int)hour;
         if (lastHour == LastHour) overlay.ShowWarning();
@@ -100,6 +102,7 @@ public class TimeManager : MonoBehaviour
     private void UpdateTransition(float delta)
     {
         elapsed += delta;
+        // Switch days while the screen is fully opaque to hide the change in lighting.
         if (!morningStarted && elapsed >= MorningAt)
         {
             if (day >= LastDay)

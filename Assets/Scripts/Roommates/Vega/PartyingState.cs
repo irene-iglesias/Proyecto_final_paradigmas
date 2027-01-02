@@ -5,7 +5,7 @@ using static Unity.Collections.AllocatorManager;
 public class PartyingState : IState
 {
     private readonly VegaController vega;
-    private readonly PlayingMusicState music; //We use the state of playing music to control party's music
+    private readonly PlayingMusicState music;
     private readonly Needs player;
     private readonly TimeManager clock;
     private InteractionController interactions;
@@ -14,7 +14,7 @@ public class PartyingState : IState
     private bool joined;
     private bool asked;
     private bool answered;
-    private double endHour; // Hour in which the party ends
+    private double endHour;
     private double joinStart, joinEnd; 
     private float elapsed, animationTime;
     private string EndTime => FormatTime(endHour);
@@ -35,18 +35,15 @@ public class PartyingState : IState
 
     public void Enter()
     {
-        // Initialize the variables for a new party.
         joined = false;
         asked = false;
         endHour = TimeManager.ClosingTime;
         animationTime = 0;
         walking = true;
 
-        // Move Vega towards the dance floor and start the music.
         vega.GoToDanceFloor();
         music.Enter();
 
-        // Notify the player that the party has started.
         interactions = player.GetComponent<InteractionController>();
         interactions.ShowTemporaryMessage("¡Vega ha montado una fiesta! Acércate a ella para participar.");
     }
@@ -63,13 +60,13 @@ public class PartyingState : IState
             interactions.interactionText.text = "";
         }
         panel = new ConversationPanel("Vega  ·  ¿Te quedas a la fiesta?");
-        answered = joined && asked;  // Check whether the player has already performed both actions.
+        // The player can join and ask Vega to finish early once each, in either order.
+        answered = joined && asked;
         if (answered)
         {
             panel.ShowMessage($"A las {EndTime} recogemos, prometido.");
             return;
         }
-        // Check whether the player has already performed both actions.
         panel.ShowChoices(
             joined ? "Ya has participado" : $"Me quedo hasta el final ({EndTime})",
             joined ? "Ya has participado" : "Solo un rato (hasta 1 hora)",
@@ -81,12 +78,10 @@ public class PartyingState : IState
     {
         if (animationTime > 0)
         {
-            // Update the participation progress if the player is partying
             UpdateParticipation();
             return;
         }
 
-        // End the party when the closing time is reached.
         if (clock.hour >= endHour)
         {
             vega.EndParty();
@@ -123,15 +118,13 @@ public class PartyingState : IState
             return; 
         }
 
-        // Read the option selected by the player.
         int choice = ConversationPanel.ReadChoice(keys);
 
-        // Handle the player's request to end the party earlier.
         if (choice == 2 && !asked)
         {
             asked = true;
             answered = true;
-            // Vega has a 50% chance of accepting the request
+            // Vega needs an hour and a half to wrap up, so accepting must still shorten the party.
             if (Random.value < 0.5f && clock.hour + 1.5 < endHour)
             {
                 endHour = clock.hour + 1.5;
@@ -142,19 +135,16 @@ public class PartyingState : IState
                 panel.ShowMessage("Venga, déjanos hasta las once. Te prometo que a esa hora recogemos.");
             }
         }
-        // Allow the player to participate
         else if ((choice == 0 || choice == 1) && !joined)
         {
             Join(choice == 0);
         }
     }
 
-    // Initializes the player's participation in the party
     private void Join(bool untilEnd)
     {
         joined = true;
         joinStart = clock.hour;
-        //We select the end hour of the party depending on the player's selection
         if (untilEnd)
         {
             joinEnd = endHour;
@@ -164,9 +154,9 @@ public class PartyingState : IState
             joinEnd = System.Math.Min(endHour, joinStart + 1);
         }
 
-        // Control the animation time
         elapsed = 0;
         animationTime = untilEnd ? 5f : 3f;
+        // Pause normal time progression while the progress bar drives the clock.
         clock.IsFastForwarding = true;
         panel.StartProgress($"De fiesta hasta las {FormatTime(joinEnd)}");
     }
@@ -175,30 +165,26 @@ public class PartyingState : IState
     {
         elapsed += Time.deltaTime;
 
-        // Calculate the participation progress between 0 and 1
         float progress = Mathf.Clamp01(elapsed / animationTime);
 
-        // Interpolate between the start and end times
         double target = joinStart + (joinEnd - joinStart) * progress;
         panel.UpdateProgress(progress, FormatTime(target));
 
-        // Check whether the participation has finished
         if (progress >= 1f)
         {
             animationTime = 0;
             clock.IsFastForwarding = false;
+            // Only the first two hours affect social and energy levels.
             float hours = Mathf.Min(2f, (float)(joinEnd - joinStart));
 
-            // Increase social needs and decrease energy
             player.RestoreSocial(25f * hours);
             player.RestoreEnergy(-15f * hours);
             CloseInvitation();
         }
 
-        // Advance the game clock to the calculated time
+        // Advance only by the time since the previous frame.
         clock.AdvanceHours(target - clock.hour);
 
-        // End of the party if the closing time is reached
         if (!clock.IsChangingDay && clock.hour >= endHour)
         {
             vega.EndParty();
@@ -219,6 +205,7 @@ public class PartyingState : IState
         }
     }
 
+    // An interruption can end the party before the progress bar finishes.
     public void Exit()
     {
         if (animationTime > 0)

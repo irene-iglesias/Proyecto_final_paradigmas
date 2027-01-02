@@ -23,6 +23,7 @@ public class DayTransition
         scaler.matchWidthOrHeight = 0.5f;
         group = root.GetComponent<CanvasGroup>();
         group.alpha = 0;
+        // Temporary warnings should let clicks reach the game underneath.
         group.blocksRaycasts = false;
 
         background = new GameObject("Fondo", typeof(Image)).GetComponent<Image>();
@@ -57,6 +58,7 @@ public class DayTransition
     {
         if (warningLeft <= 0) return;
         warningLeft -= delta;
+        // Fade the warning only during its last half second.
         group.alpha = Mathf.Clamp01(warningLeft * 2);
     }
 
@@ -139,6 +141,7 @@ public class DayTransition
     private void ShowPanel(string message)
     {
         group.alpha = 1;
+        // Interactive panels capture clicks so the player cannot select anything behind them.
         group.blocksRaycasts = true;
         group.GetComponent<Canvas>().sortingOrder = 600;
         group.gameObject.AddComponent<GraphicRaycaster>();

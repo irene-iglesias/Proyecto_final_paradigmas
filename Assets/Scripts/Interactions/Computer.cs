@@ -212,7 +212,7 @@ public class Computer : MonoBehaviour, IInteractable
     void CreateStudyUI()
     {
         //the buttons need an EventSystem to work
-        if (FindFirstObjectByType<EventSystem>() == null)
+        if (FindAnyObjectByType<EventSystem>() == null)
         {
             GameObject eventSystem = new GameObject("EventSystem");
             eventSystem.AddComponent<EventSystem>();

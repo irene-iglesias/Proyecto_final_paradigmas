@@ -2,7 +2,7 @@ using UnityEngine;
 
 public class PlayingMusicState : IState
 {
-    private readonly AudioSource music; //Responsible for playing the music
+    private readonly AudioSource music;
     private readonly VegaController vega;
 
     public PlayingMusicState(VegaController vega, AudioSource music)
@@ -13,20 +13,17 @@ public class PlayingMusicState : IState
 
     public void Enter()
     {
-        // Start playing music and notify Vega's controller
         music.Play();
         vega.NotifyMusic(true);
     }
 
+    // The AudioSource loops on its own until Vega leaves this state.
     public void Execute()
     {
-        // The music is playing until the player ask to stop it or the day ends
-        // No additional actions are required
     }
 
     public void Exit()
     {
-        // Stop playing music and notify Vega's controller
         music.Stop();
         vega.NotifyMusic(false);
     }

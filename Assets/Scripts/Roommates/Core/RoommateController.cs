@@ -110,6 +110,7 @@ public abstract class RoommateController : MonoBehaviour, IInteractable
             animator = avatar.Animator;
             if (animator)
             {
+                // Let the NavMeshAgent control movement so the walk animation does not move the roommate twice.
                 animator.applyRootMotion = false;
             }
         }
@@ -144,6 +145,7 @@ public abstract class RoommateController : MonoBehaviour, IInteractable
         {
             return;
         }
+        // Use the current hour to pick a routine without waiting for the next clock event.
         if (machine.CurrentState == null)
         {
             OnHourChanged((int)clock.hour);
@@ -165,6 +167,7 @@ public abstract class RoommateController : MonoBehaviour, IInteractable
 
     public Transform[] IdleSeats => idleSeats;
 
+    // The bedside marker may be outside the walkable area, so use the nearest point on the NavMesh.
     public bool PlaceAtBedside(Vector3 point)
     {
         return agent.isOnNavMesh && NavMesh.SamplePosition(point, out var hit, 1.25f, agent.areaMask) && agent.Warp(hit.position);
@@ -191,6 +194,7 @@ public abstract class RoommateController : MonoBehaviour, IInteractable
         if (!moving) Debug.LogWarning("Destino fuera del NavMesh.", this);
     }
 
+    // Wait for the path calculation before treating a partial route as a failed trip.
     public bool TripFailed => !moving || !agent.isOnNavMesh ||
         (!agent.pathPending && agent.pathStatus != NavMeshPathStatus.PathComplete);
 
@@ -211,6 +215,7 @@ public abstract class RoommateController : MonoBehaviour, IInteractable
         EnableInteraction(seat.position + Vector3.up * 0.38f);
     }
 
+    // Keep the interaction trigger on the visible avatar even when the agent stands away from the seat.
     protected void EnableInteraction(Vector3 position)
     {
         if (!conversationTarget)
@@ -232,7 +237,6 @@ public abstract class RoommateController : MonoBehaviour, IInteractable
         if (conversationTarget) conversationTarget.enabled = false;
     }
 
-    // El agente queda en el pasillo. Solo se coloca el esqueleto en el asiento.
     protected virtual void LateUpdate()
     {
         if (!animator || !animator.isHuman) return;
@@ -246,7 +250,6 @@ public abstract class RoommateController : MonoBehaviour, IInteractable
         bool atDiningChair = currentSeat == tableSeat && diningChair;
         if (atDiningChair || currentSeat == idleSeats[0])
         {
-            // El pivote de Hips puede estar desplazado respecto al apoyo real.
             Vector3 left = animator.GetBoneTransform(HumanBodyBones.LeftUpperLeg).position;
             Vector3 right = animator.GetBoneTransform(HumanBodyBones.RightUpperLeg).position;
             Vector3 support = atDiningChair ? DiningHipPosition() : currentSeat.position;
@@ -276,7 +279,6 @@ public abstract class RoommateController : MonoBehaviour, IInteractable
         Transform elbow = animator.GetBoneTransform(lower);
         Transform wrist = animator.GetBoneTransform(hand);
 
-        // Codos adelantados al escribir y manos sobre los muslos en reposo.
         Vector3 upperDirection = currentSeat.TransformDirection(side * 0.06f, -1f, typing ? 0.65f : 0.12f);
         Vector3 lowerDirection = currentSeat.TransformDirection(-side * 0.32f, typing ? -0.15f : -0.65f, 1f);
         shoulder.rotation = Quaternion.FromToRotation(elbow.position - shoulder.position, upperDirection) * shoulder.rotation;
@@ -288,6 +290,7 @@ public abstract class RoommateController : MonoBehaviour, IInteractable
         Transform hip = animator.GetBoneTransform(thigh);
         Transform knee = animator.GetBoneTransform(shin);
         Transform ankle = animator.GetBoneTransform(foot);
+        // Preserve the foot orientation as rotating the hip and knee also rotates the ankle.
         Quaternion rotation = ankle.rotation;
         hip.rotation = Quaternion.FromToRotation(knee.position - hip.position, currentSeat.forward) * hip.rotation;
         knee.rotation = Quaternion.FromToRotation(ankle.position - knee.position, Vector3.down) * knee.rotation;
